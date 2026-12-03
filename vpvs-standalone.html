@@ -1,0 +1,3876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPVS — Vehicle Parking Violation System | Municipal E-Challan &amp; Enforcement Suite</title>
+  <meta name="description" content="Vehicle Parking Violation System (VPVS) — Automated E-Challan, Field Warden Capture, RTO Registry Cache, PCI-DSS Payment Settlement, Dispute Adjudication &amp; Enforcement Analytics." />
+  <style>
+:root {
+  --bg-page: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-navy: #0b1528;
+  --bg-navy-2: #13223d;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-light: #94a3b8;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #eff6ff;
+
+  --emerald: #059669;
+  --emerald-hover: #047857;
+  --emerald-soft: #ecfdf5;
+
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+
+  --crimson: #dc2626;
+  --crimson-soft: #fef2f2;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  margin: 0 0 0.4rem 0;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+p { margin: 0 0 0.75rem 0; }
+code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+.mono-upper { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+.muted { color: var(--text-muted); font-size: 0.88rem; }
+.hidden { display: none !important; }
+
+/* App Shell */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Topbar */
+.topbar {
+  background: var(--bg-navy);
+  color: #f8fafc;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px rgba(11, 21, 40, 0.25);
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.brand-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.brand-subtitle {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid transparent;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.87rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: all 0.16s ease;
+}
+
+.nav-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.nav-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(29, 78, 216, 0.45);
+}
+
+.nav-tag {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-family: var(--font-mono);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.system-health {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: #6ee7b7;
+  background: rgba(5, 150, 105, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+  70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+/* Main Layout */
+.main-content {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  flex: 1;
+}
+
+.view-section {
+  display: none;
+  animation: fadeIn 0.2s ease;
+}
+
+.view-section.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.view-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.view-header h2 {
+  font-size: 1.55rem;
+}
+
+.view-header p {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Badges & Pills */
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.badge-live {
+  background: rgba(16, 185, 129, 0.18);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.process-pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 0.45rem;
+}
+
+.pill-emerald { color: var(--emerald); background: var(--emerald-soft); }
+.pill-dark { color: #f8fafc; background: var(--bg-navy); }
+
+/* Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-Issued, .status-Active { background: #fef3c7; color: #92400e; }
+.status-Paid, .status-Approved { background: #d1fae5; color: #065f46; }
+.status-Disputed, .status-Pending { background: #dbeafe; color: #1e40af; }
+.status-Cancelled { background: #f1f5f9; color: #475569; text-decoration: line-through; }
+.status-Rejected { background: #fee2e2; color: #991b1b; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1.05rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  font-family: inherit;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-sm { padding: 0.38rem 0.75rem; font-size: 0.82rem; }
+.btn-lg { padding: 0.8rem 1.35rem; font-size: 1rem; }
+.btn-block { width: 100%; }
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+.btn-emerald { background: var(--emerald); color: #fff; }
+.btn-emerald:hover:not(:disabled) { background: var(--emerald-hover); }
+
+.btn-danger { background: var(--crimson); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #b91c1c; }
+
+.btn-dark { background: var(--bg-navy); color: #fff; }
+.btn-dark:hover:not(:disabled) { background: var(--bg-navy-2); }
+
+.btn-outline { background: #fff; color: var(--text-main); border-color: var(--border-strong); }
+.btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: var(--primary); color: var(--primary); }
+
+.btn-outline-light { background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(255,255,255,0.28); }
+.btn-outline-light:hover { background: rgba(255,255,255,0.16); }
+
+.btn-ghost { background: transparent; color: inherit; border-color: rgba(148, 163, 184, 0.35); }
+.btn-ghost:hover { background: rgba(148, 163, 184, 0.14); }
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  font-family: inherit;
+}
+
+.btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Hero Banner */
+.hero-banner {
+  background: linear-gradient(135deg, #0b1528 0%, #172a4f 60%, #1e3a8a 100%);
+  color: #f8fafc;
+  border-radius: 16px;
+  padding: 2rem;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-md);
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #60a5fa;
+  margin-bottom: 0.5rem;
+}
+
+.hero-copy h1 {
+  font-size: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.hero-copy p {
+  color: #cbd5e1;
+  font-size: 0.96rem;
+  margin-bottom: 1.25rem;
+}
+
+.hero-cta-row {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.hero-metrics-panel {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 1.15rem;
+  backdrop-filter: blur(8px);
+}
+
+.panel-header-mini {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  margin-bottom: 0.75rem;
+}
+
+.kpi-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.kpi-mini {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+}
+
+.kpi-mini span { display: block; font-size: 0.74rem; color: #94a3b8; }
+.kpi-mini strong { font-size: 1.25rem; color: #fff; }
+
+.cache-meter {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.75rem;
+  border-radius: 8px;
+}
+
+.cache-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  margin-bottom: 0.4rem;
+}
+
+.progress-track {
+  height: 8px;
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.35rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #3b82f6;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+.progress-fill.emerald { background: var(--emerald); }
+.progress-fill.amber { background: var(--amber); }
+
+.cache-meter small { color: #94a3b8; font-size: 0.73rem; }
+
+/* Section Heading & Role Cards */
+.section-heading {
+  margin-bottom: 1rem;
+}
+.section-heading p { color: var(--text-muted); margin: 0; }
+
+.role-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.role-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+
+.role-card-badge {
+  align-self: flex-start;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 0.75rem;
+}
+.role-citizen { background: var(--primary-soft); color: var(--primary); }
+.role-warden { background: var(--emerald-soft); color: var(--emerald); }
+.role-admin { background: #e2e8f0; color: var(--bg-navy); }
+
+.role-card p { color: var(--text-muted); font-size: 0.9rem; }
+
+.checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25rem 0;
+  flex: 1;
+}
+.checklist li {
+  font-size: 0.84rem;
+  padding: 0.28rem 0 0.28rem 1.25rem;
+  position: relative;
+  color: #334155;
+}
+.checklist li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--emerald);
+  font-weight: 700;
+}
+
+/* Forms & Inputs */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.form-group label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #334155;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 0.58rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.92rem;
+  background: #fff;
+  color: var(--text-main);
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: 2px solid rgba(29, 78, 216, 0.2);
+  border-color: var(--primary);
+}
+.input-lg { padding: 0.72rem 0.85rem !important; font-size: 1rem !important; }
+.hint { font-size: 0.78rem; color: var(--text-muted); }
+
+.stack-form { display: flex; flex-direction: column; gap: 1rem; }
+.form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.input-with-btn { display: flex; gap: 0.5rem; }
+.flex-1 { flex: 1; }
+
+/* Citizen Search & Results */
+.search-card { margin-bottom: 1.25rem; }
+.search-form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.search-btn-group { display: flex; gap: 0.5rem; }
+.quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.chip {
+  background: #f1f5f9;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+.chip:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+.citizen-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+  gap: 1.25rem;
+}
+
+.challan-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.challan-card-top {
+  padding: 1rem 1.2rem;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.challan-id-label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--bg-navy);
+}
+
+.challan-photo-wrap {
+  position: relative;
+  background: #0f172a;
+  height: 190px;
+  overflow: hidden;
+}
+.challan-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-overlay-badge {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 0.6rem;
+  right: 0.6rem;
+  background: rgba(11, 21, 40, 0.82);
+  color: #f8fafc;
+  padding: 0.32rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  display: flex;
+  justify-content: space-between;
+}
+
+.challan-body {
+  padding: 1.15rem 1.2rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.meta-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem 0.9rem;
+  font-size: 0.84rem;
+}
+.meta-kv span { display: block; font-size: 0.74rem; color: var(--text-muted); }
+.meta-kv strong { color: var(--text-main); }
+
+.fine-breakdown {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  font-size: 0.85rem;
+}
+.fine-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.15rem 0;
+}
+.fine-total {
+  border-top: 1px dashed var(--border-strong);
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.challan-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+
+/* Warden Layout & High Contrast Mode */
+.warden-badge-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+}
+.toggle-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.warden-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+.warden-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.step-badge {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.evidence-picker {
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 0.75rem;
+  background: #f8fafc;
+}
+.evidence-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+.file-btn { cursor: pointer; }
+.evidence-preview {
+  min-height: 130px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.84rem;
+  text-align: center;
+  padding: 0.5rem;
+}
+.evidence-preview img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* High contrast outdoor mode */
+#view-warden.high-contrast .card {
+  background: #090d16;
+  color: #f8fafc;
+  border-color: #334155;
+}
+#view-warden.high-contrast label,
+#view-warden.high-contrast .muted,
+#view-warden.high-contrast .hint { color: #cbd5e1; }
+#view-warden.high-contrast input,
+#view-warden.high-contrast select {
+  background: #111827;
+  color: #fff;
+  border-color: #60a5fa;
+}
+#view-warden.high-contrast .evidence-picker { background: #111827; border-color: #475569; }
+#view-warden.high-contrast .pipeline-steps li { background: #111827; border-color: #334155; }
+
+/* Pipeline Stepper */
+.pipeline-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.pipeline-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  transition: all 0.2s ease;
+}
+.p-step-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.8rem;
+  background: #cbd5e1;
+  color: #0f172a;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  min-width: 38px;
+  text-align: center;
+}
+.p-step-body strong { display: block; font-size: 0.88rem; }
+.p-step-detail { font-size: 0.8rem; color: var(--text-muted); }
+
+.pipeline-steps li.step-running {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.pipeline-steps li.step-running .p-step-num { background: var(--primary); color: #fff; }
+.pipeline-steps li.step-done {
+  border-color: #6ee7b7;
+  background: var(--emerald-soft);
+}
+.pipeline-steps li.step-done .p-step-num { background: var(--emerald); color: #fff; }
+.pipeline-steps li.step-skipped {
+  opacity: 0.65;
+}
+
+/* Thermal Slip */
+.thermal-slip-empty {
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+}
+.thermal-slip {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: #fffdf7;
+  color: #0f172a;
+  border: 1px dashed #64748b;
+  padding: 1rem;
+  border-radius: 6px;
+}
+.thermal-slip h4 {
+  text-align: center;
+  border-bottom: 1px dashed #94a3b8;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+.thermal-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.14rem 0;
+}
+
+/* Subtabs */
+.subtab-bar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 0.65rem;
+}
+.subtab-btn {
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-muted);
+}
+.subtab-btn.active {
+  background: var(--bg-navy);
+  color: #fff;
+  border-color: var(--bg-navy);
+}
+.count-pill {
+  background: var(--crimson);
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+}
+.subtab-panel { display: none; }
+.subtab-panel.active { display: block; }
+
+/* Tables */
+.table-responsive { width: 100%; overflow-x: auto; }
+.table-scroll { max-height: 290px; overflow-y: auto; }
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.data-table th, .data-table td {
+  text-align: left;
+  padding: 0.68rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.data-table th {
+  background: #f8fafc;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  position: sticky;
+  top: 0;
+}
+.data-table.compact th, .data-table.compact td {
+  padding: 0.48rem 0.6rem;
+  font-size: 0.8rem;
+}
+.data-table tr:hover td { background: #f8fafc; }
+
+/* Admin Disputes */
+.disputes-review-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.dispute-review-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  box-shadow: var(--shadow-sm);
+}
+.dispute-compare {
+  display: grid;
+  grid-template-columns: 260px 1fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+  margin-top: 0.75rem;
+}
+.dispute-compare img {
+  width: 100%;
+  height: 155px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.dispute-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem;
+  font-size: 0.86rem;
+}
+
+/* Reports & Charts */
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.9rem;
+  background: #f8fafc;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+.kpi-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+}
+.kpi-card span { display: block; font-size: 0.78rem; color: var(--text-muted); }
+.kpi-card strong { font-size: 1.35rem; color: var(--bg-navy); }
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+.chart-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  background: #fff;
+}
+.chart-card h4 { margin-bottom: 0.75rem; font-size: 0.95rem; }
+.svg-chart-wrap svg { width: 100%; height: auto; display: block; }
+
+/* Rules & Data Stores */
+.ttl-config-box {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.ttl-controls { display: flex; align-items: center; gap: 0.5rem; }
+.ttl-controls input { width: 80px; padding: 0.45rem; border: 1px solid var(--border-strong); border-radius: 6px; }
+.rule-input { width: 95px; padding: 0.32rem 0.45rem; border: 1px solid var(--border-strong); border-radius: 6px; font-family: var(--font-mono); }
+
+.ds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+/* DFD & Docs */
+.dfd-level-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.dfd-canvas {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  overflow-x: auto;
+}
+.dfd-canvas svg {
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.dfd-node-interactive { cursor: pointer; transition: filter 0.15s ease; }
+.dfd-node-interactive:hover { filter: drop-shadow(0 4px 10px rgba(29, 78, 216, 0.3)); }
+.dfd-caption {
+  margin-top: 0.85rem;
+  padding: 0.8rem 1rem;
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+.two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+.budget-bars { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 0.75rem; }
+.budget-head { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.3rem; }
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.tech-tag {
+  background: #f1f5f9;
+  border: 1px solid var(--border-strong);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* Alerts */
+.alert {
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.86rem;
+}
+.alert-danger { background: var(--crimson-soft); color: #991b1b; border: 1px solid #fecaca; }
+.alert-info { background: var(--primary-soft); color: #1e40af; border: 1px solid #bfdbfe; }
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 21, 40, 0.62);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 100;
+}
+.modal-card {
+  background: #fff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+}
+.modal-wide { max-width: 680px; }
+.modal-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.modal-body { padding: 1.25rem; }
+.modal-footer {
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.pci-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--emerald);
+  background: var(--emerald-soft);
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  margin-bottom: 0.3rem;
+}
+.pay-summary-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem;
+  font-size: 0.88rem;
+}
+.security-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: #f1f5f9;
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  margin: 0;
+}
+
+/* Official Receipt */
+.receipt-sheet {
+  border: 2px solid var(--bg-navy);
+  border-radius: 10px;
+  padding: 1.5rem;
+  background: #fff;
+}
+.receipt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+.receipt-stamp {
+  border: 2px solid var(--emerald);
+  color: var(--emerald);
+  padding: 0.25rem 0.7rem;
+  border-radius: 6px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  transform: rotate(-3deg);
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 200;
+}
+.toast {
+  background: var(--bg-navy);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  box-shadow: var(--shadow-md);
+  border-left: 4px solid var(--emerald);
+  max-width: 360px;
+  animation: fadeIn 0.2s ease;
+}
+.toast.toast-warn { border-left-color: var(--amber); }
+.toast.toast-error { border-left-color: var(--crimson); }
+
+/* Footer */
+.site-footer {
+  background: #fff;
+  border-top: 1px solid var(--border);
+  padding: 0.9rem 1.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .hero-banner,
+  .warden-layout,
+  .role-cards-grid,
+  .charts-grid,
+  .ds-grid,
+  .two-col-grid {
+    grid-template-columns: 1fr;
+  }
+  .filter-bar { grid-template-columns: repeat(2, 1fr); }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .dispute-compare { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .main-content { padding: 1rem; }
+  .form-row, .citizen-results-grid { grid-template-columns: 1fr; }
+  .filter-bar, .kpi-strip { grid-template-columns: 1fr; }
+}
+
+/* Print Styles */
+@media print {
+  .no-print, .topbar, .subtab-bar, .filter-bar, .modal-footer, .site-footer {
+    display: none !important;
+  }
+  body { background: #fff; }
+  .modal-backdrop { position: static; background: none; padding: 0; }
+  .modal-card { box-shadow: none; max-width: 100%; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Civic Header -->
+    <header class="topbar no-print">
+      <div class="topbar-brand">
+        <div class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+            <rect width="36" height="36" rx="9" fill="#1D4ED8"/>
+            <path d="M18 5L29 9.5V17.5C29 24.4 24.3 30.2 18 32C11.7 30.2 7 24.4 7 17.5V9.5L18 5Z" stroke="#FFFFFF" stroke-width="2" fill="rgba(255,255,255,0.08)"/>
+            <path d="M14.5 23V13H19C21.2 13 22.5 14.1 22.5 16C22.5 17.9 21.2 19 19 19H14.5" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>VPVS</span>
+            <span class="badge-pill badge-live">v1.0 Baseline</span>
+          </div>
+          <p class="brand-subtitle">Municipal Traffic Enforcement &amp; Smart Mobility Authority</p>
+        </div>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-view="home">
+          <span class="nav-dot"></span>Overview
+        </button>
+        <button class="nav-btn" data-view="citizen">
+          Citizen Portal <span class="nav-tag">P3.0 / P4.0</span>
+        </button>
+        <button class="nav-btn" data-view="warden">
+          Warden Console <span class="nav-tag">P1.0 / P2.0</span>
+        </button>
+        <button class="nav-btn" data-view="admin">
+          Admin &amp; Reports <span class="nav-tag">P4.3 / P5.0</span>
+        </button>
+        <button class="nav-btn" data-view="docs">
+          DFD &amp; SPMP/SRS
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="system-health" title="All VPVS Subsystems Operational (D1-D4, RTO Stub, PCI-DSS Simulator)">
+          <span class="pulse-dot"></span>
+          <span>99.5% SLA Active</span>
+        </div>
+        <button id="btn-reset-demo" class="btn btn-ghost btn-sm" title="Reset demo database (D1–D4) to initial baseline">
+          Reset Demo Data
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main class="main-content">
+      <div id="js-load-warning" class="alert alert-danger" style="margin-bottom:1rem;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:0.85rem 1rem;border-radius:8px;">
+        <strong>Scripts did not load:</strong> If you are viewing this in a restricted HTML previewer that blocks external scripts, please open <code>index.html</code> directly in Chrome or Edge (or open <code>vpvs-standalone.html</code>).
+      </div>
+
+      <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+      <section id="view-home" class="view-section active">
+        <div class="hero-banner">
+          <div class="hero-copy">
+            <div class="eyebrow">Automated E-Challan &amp; Smart Parking Compliance</div>
+            <h1>Vehicle Parking Violation System (VPVS)</h1>
+            <p>
+              End-to-end digital enforcement engineered on the V-Model lifecycle and StarUML Level 0–2 Data Flow Architecture.
+              Captures geotagged field evidence (<strong>Process 1.0</strong>), performs cache-first RTO owner lookup and penalty computation (<strong>Process 2.0</strong>),
+              processes PCI-DSS tokenized payments (<strong>Process 3.0</strong>), resolves citizen disputes (<strong>Process 4.0</strong>), and generates municipal analytics (<strong>Process 5.0</strong>).
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn btn-primary" data-goto="citizen">Pay or Appeal E-Challan (Citizen)</button>
+              <button class="btn btn-emerald" data-goto="warden">Launch Warden Field App</button>
+              <button class="btn btn-outline-light" data-goto="docs">Explore DFDs &amp; SPMP/SRS</button>
+            </div>
+          </div>
+
+          <div class="hero-metrics-panel">
+            <div class="panel-header-mini">
+              <span>Live System Telemetry (D1–D4)</span>
+              <span class="mono">TLS 1.3 · ACID</span>
+            </div>
+            <div class="kpi-mini-grid" id="home-kpis">
+              <!-- Populated dynamically -->
+            </div>
+            <div class="cache-meter">
+              <div class="cache-meter-head">
+                <span>D2 Local Owner Cache Hit Efficiency</span>
+                <strong id="home-cache-rate">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="home-cache-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <small>Target NFR-03: &lt; 200 ms local lookup · &gt; 60% external RTO API reduction</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Role Cards -->
+        <div class="section-heading">
+          <h2>Interactive Role Portals</h2>
+          <p>Test every stakeholder workflow defined in the SRS &amp; StarUML Level 1 DFD</p>
+        </div>
+
+        <div class="role-cards-grid">
+          <article class="role-card">
+            <div class="role-card-badge role-citizen">Vehicle Owner · Processes 3.0 &amp; 4.0</div>
+            <h3>Citizen E-Challan Self-Service</h3>
+            <p>Look up violations by Challan ID or License Plate, inspect geotagged photo proof, settle fines via PCI-DSS Payment Gateway simulation, download receipts, or raise documented appeals.</p>
+            <ul class="checklist">
+              <li>FR-3.1 Instant Challan &amp; Penalty Breakdown</li>
+              <li>FR-3.2 / 3.3 Tokenized Gateway &amp; PDF/Print Receipt</li>
+              <li>FR-4.1 / 4.2 Online Appeal with Late-Fee Hold</li>
+            </ul>
+            <button class="btn btn-primary btn-block" data-goto="citizen">Open Citizen Portal &rarr;</button>
+          </article>
+
+          <article class="role-card">
+            <div class="role-card-badge role-warden">Traffic Warden · Processes 1.0 &amp; 2.0</div>
+            <h3>Field Violation Capture Console</h3>
+            <p>High-contrast 4-tap mobile enforcement interface (&lt; 15s capture). Validates plate syntax, GPS, and photo evidence, then executes Sub-processes 2.1–2.4 in real time.</p>
+            <ul class="checklist">
+              <li>FR-1.1–1.3 Photo, GPS &amp; Thermal Slip Verification</li>
+              <li>FR-2.1 / 2.2 D2 Cache-First vs. RTO API Lookup</li>
+              <li>FR-2.3 / 2.4 Repeat-Offender Fine &amp; SMS/Email Notice</li>
+            </ul>
+            <button class="btn btn-emerald btn-block" data-goto="warden">Open Warden Console &rarr;</button>
+          </article>
+
+          <article class="role-card">
+            <div class="role-card-badge role-admin">Supervisor &amp; QA · Processes 4.3 &amp; 5.0</div>
+            <h3>Admin, Disputes &amp; Analytics</h3>
+            <p>Adjudicate citizen appeals side-by-side against field evidence, filter enforcement &amp; revenue charts, export CSV/PDF reports, configure fine schedules (NFR-07), and inspect Data Stores D1–D4.</p>
+            <ul class="checklist">
+              <li>FR-4.3 Side-by-Side Appeal Adjudication</li>
+              <li>FR-5.1 / 5.2 Zone Revenue Charts &amp; CSV/PDF Export</li>
+              <li>Live Inspector for D1, D2, D3 &amp; D4 Stores</li>
+            </ul>
+            <button class="btn btn-dark btn-block" data-goto="admin">Open Admin Dashboard &rarr;</button>
+          </article>
+        </div>
+
+        <!-- Recent Violations Feed -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Recent E-Challan Activity (Data Store D1)</h3>
+              <p class="muted">Click any Challan ID to inspect it in the Citizen Portal</p>
+            </div>
+            <button class="btn btn-outline btn-sm" data-goto="citizen">Search All Citations</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Challan ID</th>
+                  <th>Plate No.</th>
+                  <th>Violation</th>
+                  <th>Zone &amp; Timestamp</th>
+                  <th>Total Fine</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="home-recent-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: CITIZEN PORTAL (P3.0 & P4.0) ==================== -->
+      <section id="view-citizen" class="view-section">
+        <div class="view-header">
+          <div>
+            <span class="process-pill">Processes 3.0 &amp; 4.0 · Vehicle Owner Entity</span>
+            <h2>Citizen E-Challan Lookup, Payment &amp; Appeals</h2>
+            <p>Verify geotagged photographic proof, settle statutory fines securely, or submit a documented dispute appeal.</p>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="card search-card">
+          <form id="citizen-search-form" class="search-form">
+            <div class="form-group flex-1">
+              <label for="citizen-query">Enter E-Challan ID or Vehicle License Plate</label>
+              <input type="text" id="citizen-query" placeholder="e.g., ECH-2026-1001 or MH-12-AB-4589" autocomplete="off" />
+            </div>
+            <div class="search-btn-group">
+              <button type="submit" class="btn btn-primary">Search Citations</button>
+              <button type="button" id="btn-citizen-show-all" class="btn btn-outline">Show All Demo Citations</button>
+            </div>
+          </form>
+          <div class="quick-chips">
+            <span>Quick Lookup Samples:</span>
+            <button type="button" class="chip" data-sample-query="MH-12-AB-4589">MH-12-AB-4589 (Issued + Repeat)</button>
+            <button type="button" class="chip" data-sample-query="ECH-2026-1002">ECH-2026-1002 (No-Parking Zone)</button>
+            <button type="button" class="chip" data-sample-query="DL-04-CX-7721">DL-04-CX-7721 (Disputed Hold)</button>
+            <button type="button" class="chip" data-sample-query="ECH-2026-1004">ECH-2026-1004 (Paid Receipt)</button>
+          </div>
+        </div>
+
+        <!-- Search Results Grid -->
+        <div id="citizen-results" class="citizen-results-grid"></div>
+      </section>
+
+      <!-- ==================== VIEW 3: TRAFFIC WARDEN CONSOLE (P1.0 & P2.0) ==================== -->
+      <section id="view-warden" class="view-section">
+        <div class="view-header">
+          <div>
+            <span class="process-pill pill-emerald">Processes 1.0 &amp; 2.0 · Traffic Warden Entity</span>
+            <h2>Traffic Warden Field Capture &amp; Automated E-Challan Pipeline</h2>
+            <p>High-contrast 4-step field enforcement workflow (NFR-04: &lt; 15s entry) with live Sub-process 2.1–2.4 execution.</p>
+          </div>
+          <div class="warden-badge-info">
+            <span>Active Officer: <strong>Warden #TW-042 (Zone A/B Patrol)</strong></span>
+            <label class="toggle-inline">
+              <input type="checkbox" id="warden-high-contrast" />
+              <span>Outdoor High-Contrast Mode</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="warden-layout">
+          <!-- Left: Field Mobile Capture Form -->
+          <div class="card warden-form-card">
+            <div class="card-header">
+              <div>
+                <h3>Process 1.0 — Capture &amp; Validate Violation</h3>
+                <p class="muted">FR-1.1 to FR-1.3 · Automatic GPS &amp; EXIF Timestamp Binding</p>
+              </div>
+              <span class="step-badge">4-Tap Entry</span>
+            </div>
+
+            <form id="warden-capture-form" class="stack-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="w-plate">1. License Plate Number *</label>
+                  <input type="text" id="w-plate" required placeholder="e.g., MH-12-AB-4589 or KA-01-MJ-9021" class="input-lg mono-upper" />
+                  <small class="hint">Try existing plate (D2 Cache Hit) or any new plate like <code>TN-09-XY-3310</code> (RTO Miss &rarr; Fetch)</small>
+                </div>
+                <div class="form-group">
+                  <label for="w-violation">2. Violation Category *</label>
+                  <select id="w-violation" required class="input-lg"></select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="w-zone">3. Patrol Zone *</label>
+                  <select id="w-zone" required>
+                    <option value="Zone A — Central Business District">Zone A — Central Business District</option>
+                    <option value="Zone B — Transit &amp; Rail Hub">Zone B — Transit &amp; Rail Hub</option>
+                    <option value="Zone C — Civic Hospital Corridor">Zone C — Civic Hospital Corridor</option>
+                    <option value="Zone D — Market &amp; Heritage Precinct">Zone D — Market &amp; Heritage Precinct</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="w-gps">GPS Coordinates (Auto-GNSS)</label>
+                  <div class="input-with-btn">
+                    <input type="text" id="w-gps" value="18.5204° N, 73.8567° E" required />
+                    <button type="button" id="btn-refresh-gps" class="btn btn-outline btn-sm">Lock GPS</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>4. Photographic Evidence * (Required by FR-1.2)</label>
+                <div class="evidence-picker">
+                  <div class="evidence-actions">
+                    <button type="button" id="btn-generate-evidence" class="btn btn-outline btn-sm">
+                      Capture Live Scene Snapshot (ANPR Overlay)
+                    </button>
+                    <label class="btn btn-ghost btn-sm file-btn">
+                      Upload Photo File
+                      <input type="file" id="w-photo-file" accept="image/*" hidden />
+                    </label>
+                  </div>
+                  <div id="w-evidence-preview" class="evidence-preview empty">
+                    <span>Click "Capture Live Scene Snapshot" or upload an image to attach evidentiary proof.</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="w-notes">Officer Field Notes (Optional)</label>
+                <input type="text" id="w-notes" placeholder="e.g., Vehicle blocking pedestrian crosswalk &amp; fire hydrant access" />
+              </div>
+
+              <div id="w-form-error" class="alert alert-danger hidden"></div>
+
+              <button type="submit" class="btn btn-emerald btn-lg btn-block">
+                Validate &amp; Issue E-Challan (Trigger P1.0 &rarr; P2.0)
+              </button>
+            </form>
+          </div>
+
+          <!-- Right: Live Process 2.0 Pipeline Execution & Ticket Verification -->
+          <div class="warden-side-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Process 2.0 — Live Execution Trace</h3>
+                  <p class="muted">Real-time Sub-processes 2.1 to 2.4 &amp; Data Store Flow</p>
+                </div>
+                <span id="pipeline-status-badge" class="badge-pill">Idle</span>
+              </div>
+
+              <ol class="pipeline-steps" id="warden-pipeline-steps">
+                <li data-step="1.0">
+                  <div class="p-step-num">1.0</div>
+                  <div class="p-step-body">
+                    <strong>Validate &amp; Store Unprocessed Violation (D1)</strong>
+                    <span class="p-step-detail">Awaiting field submission...</span>
+                  </div>
+                </li>
+                <li data-step="2.1">
+                  <div class="p-step-num">2.1</div>
+                  <div class="p-step-body">
+                    <strong>Check Local Owner Cache (D2)</strong>
+                    <span class="p-step-detail">Target &lt; 200 ms cache-first lookup</span>
+                  </div>
+                </li>
+                <li data-step="2.2">
+                  <div class="p-step-num">2.2</div>
+                  <div class="p-step-body">
+                    <strong>Fetch External RTO Registry Data</strong>
+                    <span class="p-step-detail">Triggered only on D2 cache miss</span>
+                  </div>
+                </li>
+                <li data-step="2.3">
+                  <div class="p-step-num">2.3</div>
+                  <div class="p-step-body">
+                    <strong>Calculate Fine &amp; Repeat Penalties</strong>
+                    <span class="p-step-detail">Checks D1 history + statutory schedule</span>
+                  </div>
+                </li>
+                <li data-step="2.4">
+                  <div class="p-step-num">2.4</div>
+                  <div class="p-step-body">
+                    <strong>Dispatch SMS/Email E-Challan &amp; Update D1</strong>
+                    <span class="p-step-detail">Sets D1 status = 'Issued'</span>
+                  </div>
+                </li>
+              </ol>
+            </div>
+
+            <!-- Printable Thermal Slip Output -->
+            <div class="card" id="warden-ticket-card">
+              <div class="card-header">
+                <div>
+                  <h3>Ticket Verification / Thermal Slip</h3>
+                  <p class="muted">Process 1.0 Output to Traffic Warden (Bluetooth ESC/POS Preview)</p>
+                </div>
+                <button type="button" id="btn-print-slip" class="btn btn-outline btn-sm" disabled>Print Slip</button>
+              </div>
+              <div id="warden-ticket-output" class="thermal-slip-empty">
+                Submit a violation to generate a verified E-Challan slip.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: ADMIN, DISPUTES & REPORTS (P4.3 & P5.0) ==================== -->
+      <section id="view-admin" class="view-section">
+        <div class="view-header">
+          <div>
+            <span class="process-pill pill-dark">Processes 4.3 &amp; 5.0 · Supervisor &amp; Data Stores D1–D4</span>
+            <h2>Administrative Dispute Adjudication, Analytics &amp; Data Stores</h2>
+            <p>Review citizen appeals side-by-side with evidence, filter enforcement reports, configure fine schedules (NFR-07), and inspect live D1–D4 tables.</p>
+          </div>
+        </div>
+
+        <!-- Admin Sub-tabs -->
+        <div class="subtab-bar">
+          <button class="subtab-btn active" data-admintab="disputes">Dispute Review Queue (P4.3) <span class="count-pill" id="badge-pending-disputes">0</span></button>
+          <button class="subtab-btn" data-admintab="reports">Enforcement &amp; Revenue Reports (P5.0)</button>
+          <button class="subtab-btn" data-admintab="rules">Fine Rules &amp; Cache Config (NFR-07)</button>
+          <button class="subtab-btn" data-admintab="datastores">Live Data Stores (D1–D4) &amp; Notifications</button>
+        </div>
+
+        <!-- Subtab 1: Disputes -->
+        <div id="admintab-disputes" class="subtab-panel active">
+          <div id="admin-disputes-list" class="disputes-review-stack"></div>
+        </div>
+
+        <!-- Subtab 2: Reports (Process 5.0) -->
+        <div id="admintab-reports" class="subtab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Process 5.0 — Filterable Enforcement &amp; Collection Reports</h3>
+                <p class="muted">FR-5.1 &amp; FR-5.2 · Aggregated across D1 (Violations), D3 (Payments), and D4 (Disputes)</p>
+              </div>
+              <div class="btn-row">
+                <button id="btn-export-csv" class="btn btn-primary btn-sm">Export CSV</button>
+                <button id="btn-print-report" class="btn btn-outline btn-sm">Print / Save PDF</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <div class="form-group">
+                <label for="rep-zone">Patrol Zone</label>
+                <select id="rep-zone">
+                  <option value="ALL">All Zones</option>
+                  <option value="Zone A — Central Business District">Zone A — CBD</option>
+                  <option value="Zone B — Transit &amp; Rail Hub">Zone B — Transit Hub</option>
+                  <option value="Zone C — Civic Hospital Corridor">Zone C — Hospital Corridor</option>
+                  <option value="Zone D — Market &amp; Heritage Precinct">Zone D — Market Precinct</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="rep-status">Challan Status</label>
+                <select id="rep-status">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Issued">Issued (Unpaid)</option>
+                  <option value="Paid">Paid</option>
+                  <option value="Disputed">Disputed (Hold)</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Active">Active (Appeal Rejected)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="rep-category">Violation Code</label>
+                <select id="rep-category">
+                  <option value="ALL">All Categories</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="rep-from">From Date</label>
+                <input type="date" id="rep-from" />
+              </div>
+              <div class="form-group">
+                <label for="rep-to">To Date</label>
+                <input type="date" id="rep-to" />
+              </div>
+            </div>
+
+            <div class="kpi-strip" id="report-kpis"></div>
+
+            <div class="charts-grid">
+              <div class="chart-card">
+                <h4>Revenue &amp; Outstanding Fines by Patrol Zone (Rs.)</h4>
+                <div id="chart-zone-revenue" class="svg-chart-wrap"></div>
+              </div>
+              <div class="chart-card">
+                <h4>Violations Breakdown by Status &amp; Category</h4>
+                <div id="chart-status-breakdown" class="svg-chart-wrap"></div>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="margin-top: 1.25rem;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Challan ID</th>
+                    <th>Plate No.</th>
+                    <th>Owner</th>
+                    <th>Category</th>
+                    <th>Zone</th>
+                    <th>Date</th>
+                    <th>Fine (Rs.)</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="report-table-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab 3: Fine Rules & Config (NFR-07) -->
+        <div id="admintab-rules" class="subtab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Externalized Statutory Fine Schedule &amp; Cache TTL (NFR-07)</h3>
+                <p class="muted">Modify base fines, repeat-offender multipliers, and D2 cache TTL dynamically without code redeployment.</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="rules-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Violation Description</th>
+                    <th>Base Fine (Rs.)</th>
+                    <th>Repeat Penalty (Rs.)</th>
+                    <th>Due Window (Days)</th>
+                    <th>Save</th>
+                  </tr>
+                </thead>
+                <tbody id="rules-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="ttl-config-box">
+              <div>
+                <h4>Data Store D2 (Vehicle &amp; Owner Cache) TTL Policy</h4>
+                <p class="muted">Controls how long cached RTO owner records stay valid before triggering Sub-process 2.2 refresh.</p>
+              </div>
+              <div class="ttl-controls">
+                <input type="number" id="cfg-cache-ttl" min="1" max="365" value="30" />
+                <span>Days</span>
+                <button id="btn-save-ttl" class="btn btn-primary btn-sm">Update TTL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab 4: Live Data Stores (D1-D4) -->
+        <div id="admintab-datastores" class="subtab-panel">
+          <div class="ds-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>D1 — Violation Records</h3>
+                <span class="badge-pill" id="ds-d1-count">0 rows</span>
+              </div>
+              <div class="table-responsive table-scroll">
+                <table class="data-table compact">
+                  <thead><tr><th>Challan ID</th><th>Plate</th><th>Code</th><th>Fine</th><th>Status</th></tr></thead>
+                  <tbody id="ds-d1-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>D2 — Vehicle &amp; Owner Cache</h3>
+                <span class="badge-pill" id="ds-d2-count">0 rows</span>
+              </div>
+              <div class="table-responsive table-scroll">
+                <table class="data-table compact">
+                  <thead><tr><th>Plate</th><th>Owner</th><th>Contact</th><th>Source</th><th>Cached At</th></tr></thead>
+                  <tbody id="ds-d2-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>D3 — Payment Transactions (PCI-DSS Tokenized)</h3>
+                <span class="badge-pill" id="ds-d3-count">0 rows</span>
+              </div>
+              <div class="table-responsive table-scroll">
+                <table class="data-table compact">
+                  <thead><tr><th>Gateway Txn ID</th><th>Challan ID</th><th>Method Token</th><th>Amount</th><th>Timestamp</th></tr></thead>
+                  <tbody id="ds-d3-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>D4 — Dispute Logs</h3>
+                <span class="badge-pill" id="ds-d4-count">0 rows</span>
+              </div>
+              <div class="table-responsive table-scroll">
+                <table class="data-table compact">
+                  <thead><tr><th>Dispute ID</th><th>Challan ID</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead>
+                  <tbody id="ds-d4-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 1.25rem;">
+            <div class="card-header">
+              <div>
+                <h3>SMS &amp; Email Notification Outbox (Sub-process 2.4 &amp; Process 4.0)</h3>
+                <p class="muted">Live audit trail of E-Challan notices, payment receipts, and dispute resolution alerts.</p>
+              </div>
+            </div>
+            <div class="table-responsive table-scroll">
+              <table class="data-table compact">
+                <thead><tr><th>Timestamp</th><th>Channel</th><th>Recipient</th><th>Subject / Event</th><th>Summary</th></tr></thead>
+                <tbody id="ds-notif-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: DFD & SPMP/SRS DOCS HUB ==================== -->
+      <section id="view-docs" class="view-section">
+        <div class="view-header">
+          <div>
+            <span class="process-pill">Engineering Baseline · StarUML DFDs &amp; V-Model Governance</span>
+            <h2>System Architecture, DFDs, SPMP &amp; SRS Reference</h2>
+            <p>Interactive Level 0, Level 1, and Level 2 Data Flow Diagrams, 73-day Master Schedule, Team Matrix, Budget, Risks, and FR/NFR Traceability.</p>
+          </div>
+        </div>
+
+        <div class="subtab-bar">
+          <button class="subtab-btn active" data-docstab="dfd">Interactive StarUML DFDs (L0–L2)</button>
+          <button class="subtab-btn" data-docstab="spmp">SPMP Schedule, Team &amp; Budget</button>
+          <button class="subtab-btn" data-docstab="srs">SRS Requirements &amp; Risk Matrix</button>
+        </div>
+
+        <!-- Docs Tab 1: Interactive DFDs -->
+        <div id="docstab-dfd" class="subtab-panel active">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Interactive Data Flow Diagram Explorer</h3>
+                <p class="muted">Switch diagram levels or click any process node to jump directly to its live working module.</p>
+              </div>
+              <div class="dfd-level-btns">
+                <button class="btn btn-primary btn-sm dfd-switch active" data-dfd="0">Level 0: Context Diagram</button>
+                <button class="btn btn-outline btn-sm dfd-switch" data-dfd="1">Level 1: System DFD</button>
+                <button class="btn btn-outline btn-sm dfd-switch" data-dfd="2">Level 2: Process 2.0 Detail</button>
+              </div>
+            </div>
+            <div id="dfd-canvas-container" class="dfd-canvas"></div>
+            <div id="dfd-caption" class="dfd-caption"></div>
+          </div>
+        </div>
+
+        <!-- Docs Tab 2: SPMP -->
+        <div id="docstab-spmp" class="subtab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>V-Model Lifecycle &amp; 73-Working-Day Master Schedule</h3>
+                <p class="muted">Dec 3, 2026 – Feb 13, 2027 · 5-Member Core Engineering Team (1,825 Hours) · Approved Budget: Rs. 130,000.00</p>
+              </div>
+            </div>
+            <div id="vmodel-diagram-wrap" class="vmodel-wrap"></div>
+            <h4 style="margin: 1.5rem 0 0.75rem;">Project Master Schedule &amp; Rotating Phase Leaders</h4>
+            <div id="gantt-chart-wrap" class="gantt-wrap"></div>
+          </div>
+
+          <div class="two-col-grid" style="margin-top: 1.25rem;">
+            <div class="card">
+              <h3>Core Engineering &amp; Governance Team</h3>
+              <div class="table-responsive">
+                <table class="data-table compact">
+                  <thead><tr><th>Member</th><th>Role / Specialization</th><th>Assigned Focus</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Fatin Izzyan Binti Nasaruddin</strong></td><td>Planning &amp; Field Mobile Lead</td><td>D1 SPMP Lead · Process 1.0 Mobile UI</td></tr>
+                    <tr><td><strong>Tham Mei Yee</strong></td><td>Requirements &amp; QA Lead (QAM)</td><td>D2 SRS Lead · SVVP &amp; Process 4.0 Disputes</td></tr>
+                    <tr><td><strong>Sakinah Binti Mohd Azam</strong></td><td>System Analysis &amp; Domain Lead</td><td>D3 StarUML Lead · Process 2.0 &amp; D2 Cache</td></tr>
+                    <tr><td><strong>Nur Hidayah Binti Mazni</strong></td><td>Enterprise Architecture Lead</td><td>D4 ADD Lead · Process 3.0 PCI-DSS Gateway</td></tr>
+                    <tr><td><strong>Rofithah Binti Omar</strong></td><td>Database &amp; Analytics Lead</td><td>D5 DDD Lead · D1–D4 Schemas &amp; Process 5.0</td></tr>
+                    <tr><td><strong>Jordan Segundo</strong></td><td>Project Manager (PM)</td><td>MS Project baseline, Risk &amp; Approvals</td></tr>
+                    <tr><td><strong>Lovely Mae Ignacio</strong></td><td>Lead Business Analyst (BA)</td><td>Status/Cost tracking &amp; DFD workflow analysis</td></tr>
+                    <tr><td><strong>Angela Denise Fernandez</strong></td><td>Lead UI/UX &amp; System Designer</td><td>Warden Mobile, Citizen Portal &amp; Admin UI</td></tr>
+                    <tr><td><strong>Seiji Soliweg</strong></td><td>Project Coordinator &amp; QA Support</td><td>Configuration baselines &amp; ATP logistics</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Budget Allocation (Rs. 130,000.00)</h3>
+              <div class="budget-bars">
+                <div class="budget-item">
+                  <div class="budget-head"><span>Engineering &amp; Management Salary (1,825 hrs)</span><strong>Rs. 80,000.00 (61.5%)</strong></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:61.5%"></div></div>
+                </div>
+                <div class="budget-item">
+                  <div class="budget-head"><span>Operations, Cloud Servers (D1–D4) &amp; Tooling</span><strong>Rs. 40,000.00 (30.8%)</strong></div>
+                  <div class="progress-track"><div class="progress-fill emerald" style="width:30.8%"></div></div>
+                </div>
+                <div class="budget-item">
+                  <div class="budget-head"><span>Miscellaneous &amp; Contingency Reserve</span><strong>Rs. 10,000.00 (7.7%)</strong></div>
+                  <div class="progress-track"><div class="progress-fill amber" style="width:7.7%"></div></div>
+                </div>
+              </div>
+
+              <h4 style="margin: 1.5rem 0 0.5rem;">Tech Stack &amp; Tooling (SPMP Sec. 4.1)</h4>
+              <div class="tag-cloud">
+                <span class="tech-tag">StarUML (DFD L0–L2 / UML)</span>
+                <span class="tech-tag">Java 17+ / Spring Boot REST</span>
+                <span class="tech-tag">PostgreSQL 15 / MySQL 8.0 (D1–D4)</span>
+                <span class="tech-tag">HTML5 / CSS3 / Responsive Web</span>
+                <span class="tech-tag">Android / iOS Field App</span>
+                <span class="tech-tag">JUnit · QTP · LoadRunner</span>
+                <span class="tech-tag">MS Project WBS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Docs Tab 3: SRS Traceability & Risks -->
+        <div id="docstab-srs" class="subtab-panel">
+          <div class="card">
+            <h3>SRS Requirements Traceability Matrix (FR-1.1 to FR-5.2 &amp; NFR-01 to NFR-07)</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr><th>ID</th><th>DFD Process / Category</th><th>Requirement Summary</th><th>Implemented In Website</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>FR-1.1–1.3</code></td><td>Process 1.0 Validate Violation</td><td>Capture plate, code, GPS, timestamp &amp; photo; validate &amp; persist 'Unprocessed' to D1; issue ticket print slip.</td><td><button class="link-btn" data-goto="warden">Warden Console</button></td></tr>
+                  <tr><td><code>FR-2.1–2.2</code></td><td>Sub-processes 2.1 &amp; 2.2</td><td>Cache-first lookup in D2 (&lt; 200ms); fallback to external RTO Registry API on miss and cache owner data.</td><td><button class="link-btn" data-goto="warden">Live Pipeline</button></td></tr>
+                  <tr><td><code>FR-2.3–2.4</code></td><td>Sub-processes 2.3 &amp; 2.4</td><td>Compute base fine + repeat penalties; generate Challan ID; dispatch SMS/Email notice; update D1 to 'Issued'.</td><td><button class="link-btn" data-goto="warden">Pipeline &amp; Outbox</button></td></tr>
+                  <tr><td><code>FR-3.1–3.3</code></td><td>Process 3.0 Fine Payment</td><td>Lookup by Challan/Plate, encrypted Payment Gateway authorization, record in D3, mark D1 'Paid', issue receipt.</td><td><button class="link-btn" data-goto="citizen">Citizen Portal</button></td></tr>
+                  <tr><td><code>FR-4.1–4.3</code></td><td>Process 4.0 Disputes</td><td>Submit appeal + docs to D4 ('Pending Review'), hold late fees, supervisor approve/reject updating D1 &amp; D4.</td><td><button class="link-btn" data-goto="admin">Admin Disputes</button></td></tr>
+                  <tr><td><code>FR-5.1–5.2</code></td><td>Process 5.0 Reports</td><td>Aggregate D1, D3, D4 analytics with zone/status/date filters and CSV/PDF export.</td><td><button class="link-btn" data-goto="admin">Reports &amp; Charts</button></td></tr>
+                  <tr><td><code>NFR-01–07</code></td><td>Quality Attributes</td><td>Zero duplicate IDs, cross-browser UI, &lt;200ms D2 cache, &lt;15s 4-tap entry, modular REST, ACID D1/D3, externalized fine config.</td><td><button class="link-btn" data-goto="admin">Rules Config &amp; DB</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 1.25rem;">
+            <h3>SPMP Risk Register &amp; Mitigation Matrix (Sec. 3.3)</h3>
+            <div class="table-responsive">
+              <table class="data-table compact">
+                <thead><tr><th>Risk Event</th><th>Prob / Impact</th><th>Preventive Strategy</th><th>Corrective Action</th></tr></thead>
+                <tbody>
+                  <tr><td>External RTO API downtime / rate limits</td><td>Medium / High</td><td>Cache-first D2 lookup with configurable TTL + mock RTO stub</td><td>Queued retry workers &amp; temporary D2 TTL extension</td></tr>
+                  <tr><td>Payment Gateway webhook reconciliation mismatch</td><td>Low / High</td><td>Idempotent keys, HMAC verification, ACID D1/D3 commits</td><td>Automated reconciliation job &amp; Admin alert</td></tr>
+                  <tr><td>Rotating phase leader DFD-to-code drift</td><td>Medium / Medium</td><td>Written task assignments &amp; FR-X.Y PR checklists</td><td>Immediate PM/BA alignment &amp; StarUML update</td></tr>
+                  <tr><td>Schedule compression in 14-day coding phase</td><td>Medium / High</td><td>15% buffer + parallel unit test authoring; MoSCoW scope</td><td>Phase optional Process 5.0 filters; pair programming</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- Payment Gateway Simulator Modal (Process 3.0) -->
+    <div id="modal-payment" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pay-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="pci-badge">PCI-DSS v4.0 Simulated Gateway</span>
+            <h3 id="pay-modal-title">Authorize Fine Payment</h3>
+          </div>
+          <button type="button" class="modal-close" data-close-modal="modal-payment" aria-label="Close">&times;</button>
+        </div>
+        <form id="payment-gateway-form" class="modal-body stack-form">
+          <input type="hidden" id="pay-challan-id" />
+          <div class="pay-summary-box" id="pay-summary-box"></div>
+
+          <div class="form-group">
+            <label for="pay-method">Payment Method</label>
+            <select id="pay-method" required>
+              <option value="CARD">Credit / Debit Card (Tokenized)</option>
+              <option value="UPI">Instant UPI / QR Settlement</option>
+              <option value="NETBANK">Municipal NetBanking</option>
+            </select>
+          </div>
+
+          <div id="pay-card-fields" class="form-row">
+            <div class="form-group">
+              <label for="pay-card-last4">Card Number (Demo — only tokenized last 4 stored)</label>
+              <input type="text" id="pay-card-last4" value="4532 •••• •••• 8891" required />
+            </div>
+            <div class="form-group">
+              <label for="pay-expiry">Expiry / CVV</label>
+              <input type="text" id="pay-expiry" value="09/29 · ***" required />
+            </div>
+          </div>
+
+          <p class="security-note">
+            <strong>Security Constraint (SRS 3.5):</strong> Raw card numbers and CVV codes are never persisted to Data Store D3. Only the encrypted gateway token and Authorization ID are recorded.
+          </p>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="modal-payment">Cancel</button>
+            <button type="submit" class="btn btn-emerald">Authorize &amp; Pay Now</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dispute Appeal Filing Modal (Process 4.0) -->
+    <div id="modal-dispute" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="disp-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="badge-pill">Process 4.0 · Citizen Appeal</span>
+            <h3 id="disp-modal-title">Raise Parking Violation Dispute</h3>
+          </div>
+          <button type="button" class="modal-close" data-close-modal="modal-dispute" aria-label="Close">&times;</button>
+        </div>
+        <form id="dispute-filing-form" class="modal-body stack-form">
+          <input type="hidden" id="disp-challan-id" />
+          <div id="disp-summary-box" class="pay-summary-box"></div>
+
+          <div class="form-group">
+            <label for="disp-reason">Appeal Category *</label>
+            <select id="disp-reason" required>
+              <option value="Valid Municipal Parking Permit Displayed">Valid Municipal Parking Permit Displayed</option>
+              <option value="Medical / Vehicle Breakdown Emergency">Medical / Vehicle Breakdown Emergency</option>
+              <option value="Incorrect License Plate / ANPR Misread">Incorrect License Plate / ANPR Misread</option>
+              <option value="Missing or Obscured No-Parking Signage">Missing or Obscured No-Parking Signage</option>
+              <option value="Duplicate E-Challan Issued">Duplicate E-Challan Issued</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="disp-statement">Detailed Explanation *</label>
+            <textarea id="disp-statement" rows="3" required placeholder="Describe why this citation should be cancelled and reference supporting proof..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="disp-doc">Supporting Document Reference / Attachment (FR-4.1)</label>
+            <input type="file" id="disp-doc" accept="image/*,.pdf" />
+            <small class="hint">Optional in demo — if omitted, a simulated permit/document reference is attached.</small>
+          </div>
+
+          <div class="alert alert-info">
+            Filing an appeal sets D4 status to <strong>Pending Review</strong> and freezes late-fee escalation on D1 until supervisor adjudication (FR-4.2).
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="modal-dispute">Cancel</button>
+            <button type="submit" class="btn btn-primary">Submit Appeal Case</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Official Digital Receipt Modal (Process 3.0 Output) -->
+    <div id="modal-receipt" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rec-modal-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header no-print">
+          <div>
+            <span class="badge-pill badge-live">Official Payment Receipt</span>
+            <h3 id="rec-modal-title">Digital Fine Settlement Receipt</h3>
+          </div>
+          <button type="button" class="modal-close" data-close-modal="modal-receipt" aria-label="Close">&times;</button>
+        </div>
+        <div id="receipt-print-area" class="modal-body"></div>
+        <div class="modal-footer no-print">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-receipt">Close</button>
+          <button type="button" id="btn-print-receipt" class="btn btn-primary">Print / Save Receipt PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+    <footer class="site-footer no-print">
+      <div>
+        <strong>Vehicle Parking Violation System (VPVS) v1.0</strong> · Municipal Traffic Enforcement &amp; Smart Mobility Authority
+      </div>
+      <div>
+        Engineered per IEEE 1058 (SPMP) &amp; IEEE 830 / 29148 (SRS) · StarUML Level 0–2 DFD Baseline
+      </div>
+    </footer>
+  </div>
+
+<script>
+/* VPVS Data Store & Business Logic Engine (Processes 1.0 - 5.0 & Data Stores D1 - D4) */
+(function (global) {
+  "use strict";
+
+  const STORAGE_KEY = "vpvs_state_v1";
+
+  /**
+   * Generate a realistic SVG photo evidence image as a Data URL showing a parked vehicle,
+   * street curb markings, ANPR license plate box, GPS coordinates, and timestamp watermark.
+   */
+  function generateEvidenceImage(plate, violationTitle, gps, timestamp, colorHex) {
+    const bgAccent = colorHex || "#1e293b";
+    const safePlate = (plate || "UNKNOWN").toUpperCase();
+    const safeTitle = (violationTitle || "Parking Violation").slice(0, 34);
+    const safeGps = gps || "18.5204° N, 73.8567° E";
+    const safeTime = timestamp || new Date().toISOString().replace("T", " ").slice(0, 19);
+
+    const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="60%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="215" fill="url(#sky)"/>
+  <rect y="215" width="640" height="145" fill="url(#road)"/>
+  <!-- City skyline silhouettes -->
+  <rect x="20" y="75" width="75" height="140" fill="#1e293b" opacity="0.65"/>
+  <rect x="110" y="45" width="90" height="170" fill="#0f172a" opacity="0.6"/>
+  <rect x="440" y="60" width="85" height="155" fill="#0f172a" opacity="0.6"/>
+  <rect x="540" y="90" width="80" height="125" fill="#1e293b" opacity="0.65"/>
+  <!-- Red No-Parking Curb -->
+  <rect x="0" y="215" width="640" height="14" fill="#dc2626"/>
+  <rect x="40" y="215" width="40" height="14" fill="#f8fafc"/>
+  <rect x="160" y="215" width="40" height="14" fill="#f8fafc"/>
+  <rect x="280" y="215" width="40" height="14" fill="#f8fafc"/>
+  <rect x="400" y="215" width="40" height="14" fill="#f8fafc"/>
+  <rect x="520" y="215" width="40" height="14" fill="#f8fafc"/>
+  <!-- No-Parking Signpost -->
+  <rect x="556" y="78" width="6" height="137" fill="#cbd5e1"/>
+  <circle cx="559" cy="72" r="24" fill="#ffffff" stroke="#dc2626" stroke-width="6"/>
+  <line x1="544" y1="57" x2="574" y2="87" stroke="#dc2626" stroke-width="5"/>
+  <text x="559" y="78" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="18" fill="#0f172a">P</text>
+  <!-- Vehicle Silhouette -->
+  <g transform="translate(150,130)">
+    <path d="M52 52 L92 12 L245 12 L292 52 L332 62 L332 108 L18 108 L18 65 Z" fill="${bgAccent}" stroke="#94a3b8" stroke-width="2"/>
+    <path d="M98 20 L165 20 L165 52 L64 52 Z" fill="#93c5fd" opacity="0.55"/>
+    <path d="M175 20 L238 20 L276 52 L175 52 Z" fill="#93c5fd" opacity="0.55"/>
+    <circle cx="82" cy="110" r="24" fill="#020617" stroke="#64748b" stroke-width="4"/>
+    <circle cx="82" cy="110" r="10" fill="#cbd5e1"/>
+    <circle cx="268" cy="110" r="24" fill="#020617" stroke="#64748b" stroke-width="4"/>
+    <circle cx="268" cy="110" r="10" fill="#cbd5e1"/>
+    <!-- ANPR Detected License Plate Box -->
+    <rect x="130" y="76" width="112" height="26" rx="4" fill="#fef08a" stroke="#10b981" stroke-width="2.5"/>
+    <text x="186" y="94" text-anchor="middle" font-family="monospace" font-weight="800" font-size="13" fill="#0f172a">${safePlate}</text>
+  </g>
+  <!-- ANPR HUD Overlay -->
+  <rect x="14" y="14" width="235" height="28" rx="6" fill="rgba(11,21,40,0.85)" stroke="#34d399"/>
+  <text x="24" y="32" font-family="monospace" font-size="12" font-weight="700" fill="#34d399">ANPR LOCK: ${safePlate}</text>
+  <rect x="14" y="314" width="612" height="32" rx="6" fill="rgba(11,21,40,0.88)"/>
+  <text x="24" y="334" font-family="monospace" font-size="11.5" fill="#f8fafc">${safeTitle} | GPS: ${safeGps} | ${safeTime}</text>
+</svg>`.trim();
+
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function createDefaultState() {
+    const fineRules = [
+      { code: "NP-01", title: "No-Parking Zone Obstruction", baseFine: 1000, repeatPenalty: 500, dueDays: 15 },
+      { code: "FH-02", title: "Fire Hydrant / Emergency Lane Block", baseFine: 2000, repeatPenalty: 1000, dueDays: 10 },
+      { code: "CW-03", title: "Pedestrian Crosswalk / Sidewalk", baseFine: 1200, repeatPenalty: 600, dueDays: 15 },
+      { code: "DP-04", title: "Double Parking / Traffic Lane Block", baseFine: 1500, repeatPenalty: 750, dueDays: 15 },
+      { code: "DA-05", title: "Unauthorized Disabled Bay Parking", baseFine: 2500, repeatPenalty: 1000, dueDays: 10 },
+      { code: "EP-06", title: "Expired Meter / Permit Overstay", baseFine: 500, repeatPenalty: 250, dueDays: 20 }
+    ];
+
+    // Simulated External RTO Registry Database (Process 2.2)
+    const rtoRegistry = {
+      "MH-12-AB-4589": {
+        plate: "MH-12-AB-4589",
+        ownerName: "Aarav Deshmukh",
+        phone: "+91 98230 44120",
+        email: "aarav.deshmukh@example.com",
+        address: "42 FC Road, Shivajinagar, Pune",
+        vehicleClass: "LMV Sedan (Silver)"
+      },
+      "KA-01-MJ-9021": {
+        plate: "KA-01-MJ-9021",
+        ownerName: "Priya Nair",
+        phone: "+91 99001 78234",
+        email: "priya.nair@example.com",
+        address: "18 Indiranagar 100ft Rd, Bengaluru",
+        vehicleClass: "LMV Hatchback (Blue)"
+      },
+      "DL-04-CX-7721": {
+        plate: "DL-04-CX-7721",
+        ownerName: "Rohan Malhotra",
+        phone: "+91 98112 50918",
+        email: "rohan.malhotra@example.com",
+        address: "B-14 Janakpuri, New Delhi",
+        vehicleClass: "SUV Compact (Charcoal)"
+      },
+      "GJ-05-RT-2044": {
+        plate: "GJ-05-RT-2044",
+        ownerName: "Meera Patel",
+        phone: "+91 97254 11902",
+        email: "meera.patel@example.com",
+        address: "9 Athwa Lines, Surat",
+        vehicleClass: "LMV Sedan (Slate)"
+      },
+      "TN-09-XY-3310": {
+        plate: "TN-09-XY-3310",
+        ownerName: "Karthik Subramanian",
+        phone: "+91 98409 61277",
+        email: "karthik.s@example.com",
+        address: "27 T. Nagar North Usman Rd, Chennai",
+        vehicleClass: "LMV Crossover (Teal)"
+      }
+    };
+
+    // Data Store D2: Vehicle & Owner Cache (note: TN-09-XY-3310 is intentionally omitted so testing it triggers a live Cache Miss -> RTO Fetch!)
+    const d2OwnerCache = [
+      {
+        plate: "MH-12-AB-4589",
+        ownerName: "Aarav Deshmukh",
+        phone: "+91 98230 44120",
+        email: "aarav.deshmukh@example.com",
+        vehicleClass: "LMV Sedan (Silver)",
+        source: "RTO Registry Sync",
+        cachedAt: "2026-12-01T09:15:00"
+      },
+      {
+        plate: "KA-01-MJ-9021",
+        ownerName: "Priya Nair",
+        phone: "+91 99001 78234",
+        email: "priya.nair@example.com",
+        vehicleClass: "LMV Hatchback (Blue)",
+        source: "RTO Registry Sync",
+        cachedAt: "2026-12-02T11:30:00"
+      },
+      {
+        plate: "DL-04-CX-7721",
+        ownerName: "Rohan Malhotra",
+        phone: "+91 98112 50918",
+        email: "rohan.malhotra@example.com",
+        vehicleClass: "SUV Compact (Charcoal)",
+        source: "RTO Registry Sync",
+        cachedAt: "2026-12-02T14:20:00"
+      },
+      {
+        plate: "GJ-05-RT-2044",
+        ownerName: "Meera Patel",
+        phone: "+91 97254 11902",
+        email: "meera.patel@example.com",
+        vehicleClass: "LMV Sedan (Slate)",
+        source: "RTO Registry Sync",
+        cachedAt: "2026-12-01T16:45:00"
+      }
+    ];
+
+    // Data Store D1: Violation Records
+    const d1Violations = [
+      {
+        challanId: "ECH-2026-1001",
+        plate: "MH-12-AB-4589",
+        ownerName: "Aarav Deshmukh",
+        violationCode: "NP-01",
+        violationTitle: "No-Parking Zone Obstruction",
+        zone: "Zone A — Central Business District",
+        gps: "18.5204° N, 73.8567° E",
+        timestamp: "2026-12-01 10:22:14",
+        dueDate: "2026-12-16",
+        wardenId: "TW-042",
+        baseFine: 1000,
+        repeatPenalty: 0,
+        totalFine: 1000,
+        status: "Issued",
+        cacheHit: true,
+        notes: "Parked beside red municipal no-parking curb during peak hour.",
+        photoUrl: generateEvidenceImage("MH-12-AB-4589", "NP-01 No-Parking Zone", "18.5204 N, 73.8567 E", "2026-12-01 10:22:14", "#475569")
+      },
+      {
+        challanId: "ECH-2026-1002",
+        plate: "MH-12-AB-4589",
+        ownerName: "Aarav Deshmukh",
+        violationCode: "FH-02",
+        violationTitle: "Fire Hydrant / Emergency Lane Block",
+        zone: "Zone C — Civic Hospital Corridor",
+        gps: "18.5289° N, 73.8742° E",
+        timestamp: "2026-12-03 09:40:05",
+        dueDate: "2026-12-13",
+        wardenId: "TW-019",
+        baseFine: 2000,
+        repeatPenalty: 1000,
+        totalFine: 3000,
+        status: "Issued",
+        cacheHit: true,
+        notes: "Repeat offender — blocking emergency hospital hydrant bay.",
+        photoUrl: generateEvidenceImage("MH-12-AB-4589", "FH-02 Fire Hydrant Block", "18.5289 N, 73.8742 E", "2026-12-03 09:40:05", "#334155")
+      },
+      {
+        challanId: "ECH-2026-1003",
+        plate: "DL-04-CX-7721",
+        ownerName: "Rohan Malhotra",
+        violationCode: "CW-03",
+        violationTitle: "Pedestrian Crosswalk / Sidewalk",
+        zone: "Zone B — Transit & Rail Hub",
+        gps: "18.5284° N, 73.8739° E",
+        timestamp: "2026-12-02 15:12:48",
+        dueDate: "2026-12-17",
+        wardenId: "TW-042",
+        baseFine: 1200,
+        repeatPenalty: 0,
+        totalFine: 1200,
+        status: "Disputed",
+        cacheHit: true,
+        notes: "Rear tires resting on pedestrian zebra crossing.",
+        photoUrl: generateEvidenceImage("DL-04-CX-7721", "CW-03 Crosswalk Block", "18.5284 N, 73.8739 E", "2026-12-02 15:12:48", "#1e293b")
+      },
+      {
+        challanId: "ECH-2026-1004",
+        plate: "KA-01-MJ-9021",
+        ownerName: "Priya Nair",
+        violationCode: "EP-06",
+        violationTitle: "Expired Meter / Permit Overstay",
+        zone: "Zone D — Market & Heritage Precinct",
+        gps: "18.5162° N, 73.8553° E",
+        timestamp: "2026-12-02 12:05:31",
+        dueDate: "2026-12-22",
+        wardenId: "TW-031",
+        baseFine: 500,
+        repeatPenalty: 0,
+        totalFine: 500,
+        status: "Paid",
+        cacheHit: true,
+        notes: "Smart meter session expired by 45 minutes.",
+        photoUrl: generateEvidenceImage("KA-01-MJ-9021", "EP-06 Expired Meter", "18.5162 N, 73.8553 E", "2026-12-02 12:05:31", "#1d4ed8")
+      },
+      {
+        challanId: "ECH-2026-1005",
+        plate: "GJ-05-RT-2044",
+        ownerName: "Meera Patel",
+        violationCode: "DP-04",
+        violationTitle: "Double Parking / Traffic Lane Block",
+        zone: "Zone A — Central Business District",
+        gps: "18.5218° N, 73.8591° E",
+        timestamp: "2026-12-03 13:18:22",
+        dueDate: "2026-12-18",
+        wardenId: "TW-042",
+        baseFine: 1500,
+        repeatPenalty: 0,
+        totalFine: 1500,
+        status: "Paid",
+        cacheHit: false,
+        notes: "Double-parked along main arterial lane.",
+        photoUrl: generateEvidenceImage("GJ-05-RT-2044", "DP-04 Double Parking", "18.5218 N, 73.8591 E", "2026-12-03 13:18:22", "#334155")
+      }
+    ];
+
+    // Data Store D3: Payment Transactions (PCI-DSS tokenized)
+    const d3Payments = [
+      {
+        txnId: "PGW-TXN-884120",
+        authCode: "AUTH-9921A",
+        challanId: "ECH-2026-1004",
+        plate: "KA-01-MJ-9021",
+        methodToken: "UPI •••• 7823 (Tokenized)",
+        amount: 500,
+        paidAt: "2026-12-02 16:40:10"
+      },
+      {
+        txnId: "PGW-TXN-884395",
+        authCode: "AUTH-4108C",
+        challanId: "ECH-2026-1005",
+        plate: "GJ-05-RT-2044",
+        methodToken: "VISA •••• 4412 (Tokenized)",
+        amount: 1500,
+        paidAt: "2026-12-03 14:02:55"
+      }
+    ];
+
+    // Data Store D4: Dispute Logs
+    const d4Disputes = [
+      {
+        disputeId: "DSP-2026-301",
+        challanId: "ECH-2026-1003",
+        plate: "DL-04-CX-7721",
+        ownerName: "Rohan Malhotra",
+        reason: "Medical / Vehicle Breakdown Emergency",
+        statement: "Alternator failed near Transit Hub signal; hazard lights were on and municipal breakdown slip #BD-902 is attached.",
+        attachmentName: "breakdown_tow_slip_BD902.pdf",
+        submittedAt: "2026-12-02 17:45:00",
+        status: "Pending Review",
+        reviewerNotes: "",
+        resolvedAt: null
+      }
+    ];
+
+    // Notification Outbox
+    const notifications = [
+      {
+        timestamp: "2026-12-03 14:02:56",
+        channel: "Email + SMS",
+        recipient: "Meera Patel (+91 97254 11902)",
+        subject: "Payment Receipt — ECH-2026-1005",
+        summary: "Rs. 1,500 settled via PGW-TXN-884395. Status updated to Paid."
+      },
+      {
+        timestamp: "2026-12-03 09:40:07",
+        channel: "SMS + Email",
+        recipient: "Aarav Deshmukh (+91 98230 44120)",
+        subject: "E-Challan Issued — ECH-2026-1002",
+        summary: "FH-02 violation. Fine Rs. 3,000 (incl. Rs. 1,000 repeat penalty). Due 2026-12-13."
+      },
+      {
+        timestamp: "2026-12-02 17:45:02",
+        channel: "Email",
+        recipient: "Rohan Malhotra (rohan.malhotra@example.com)",
+        subject: "Dispute Logged — DSP-2026-301",
+        summary: "Appeal received for ECH-2026-1003. Late-fee escalation suspended pending review."
+      }
+    ];
+
+    return {
+      config: { cacheTtlDays: 30 },
+      stats: { cacheHits: 4, cacheMisses: 1 },
+      fineRules,
+      rtoRegistry,
+      d1Violations,
+      d2OwnerCache,
+      d3Payments,
+      d4Disputes,
+      notifications,
+      nextChallanSeq: 1006,
+      nextDisputeSeq: 302
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = global.localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const fresh = createDefaultState();
+        saveState(fresh);
+        return fresh;
+      }
+      return JSON.parse(raw);
+    } catch (e) {
+      return createDefaultState();
+    }
+  }
+
+  function saveState(state) {
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore storage quota errors in restricted modes
+    }
+  }
+
+  let state = loadState();
+
+  function formatDateTime(dateObj) {
+    const d = dateObj || new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function addDaysStr(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + Number(days || 15));
+    return d.toISOString().slice(0, 10);
+  }
+
+  function pushNotification(channel, recipient, subject, summary) {
+    state.notifications.unshift({
+      timestamp: formatDateTime(new Date()),
+      channel,
+      recipient,
+      subject,
+      summary
+    });
+    if (state.notifications.length > 50) state.notifications.length = 50;
+  }
+
+  // Process 1.0 + Process 2.0 (Sub-processes 2.1 - 2.4)
+  function issueViolation(payload) {
+    const plate = (payload.plate || "").trim().toUpperCase();
+    // Validate license plate syntax (FR-1.2)
+    if (!/^[A-Z0-9-]{5,15}$/.test(plate)) {
+      throw new Error("Invalid license plate syntax (FR-1.2). Use 5–15 alphanumeric/hyphen characters, e.g., MH-12-AB-4589.");
+    }
+    if (!payload.photoUrl) {
+      throw new Error("Photographic evidence is mandatory (FR-1.2). Capture a snapshot or upload an image.");
+    }
+    if (!payload.gps || !payload.gps.trim()) {
+      throw new Error("GPS coordinates are required for evidentiary compliance (FR-1.2).");
+    }
+
+    const rule = state.fineRules.find((r) => r.code === payload.violationCode);
+    if (!rule) throw new Error("Selected violation category code not found.");
+
+    const nowStr = formatDateTime(new Date());
+    const challanId = `ECH-2026-${state.nextChallanSeq++}`;
+
+    // Process 1.0: Create Unprocessed record in D1
+    const record = {
+      challanId,
+      plate,
+      ownerName: "Pending Resolution",
+      violationCode: rule.code,
+      violationTitle: rule.title,
+      zone: payload.zone,
+      gps: payload.gps.trim(),
+      timestamp: nowStr,
+      dueDate: addDaysStr(rule.dueDays),
+      wardenId: "TW-042",
+      baseFine: rule.baseFine,
+      repeatPenalty: 0,
+      totalFine: rule.baseFine,
+      status: "Unprocessed",
+      cacheHit: false,
+      notes: (payload.notes || "").trim() || "Field capture verified via Warden Mobile Console.",
+      photoUrl: payload.photoUrl
+    };
+    state.d1Violations.unshift(record);
+
+    // Sub-process 2.1: Check Local Owner Cache (D2)
+    const ttlMs = (state.config.cacheTtlDays || 30) * 86400000;
+    const cached = state.d2OwnerCache.find((c) => c.plate === plate);
+    const cacheValid = cached && (Date.now() - new Date(cached.cachedAt).getTime() < ttlMs);
+
+    let ownerData = null;
+    let cacheHit = false;
+
+    if (cacheValid) {
+      ownerData = cached;
+      cacheHit = true;
+      state.stats.cacheHits += 1;
+    } else {
+      // Sub-process 2.2: Fetch External RTO Registry Data
+      cacheHit = false;
+      state.stats.cacheMisses += 1;
+      ownerData = state.rtoRegistry[plate];
+      if (!ownerData) {
+        // Simulate external RTO registry synthesis for any valid citizen plate
+        ownerData = {
+          plate,
+          ownerName: "Registered Owner (" + plate + ")",
+          phone: "+91 98" + Math.floor(10000000 + Math.random() * 89999999),
+          email: plate.toLowerCase().replace(/[^a-z0-9]/g, "") + "@rto-citizen.in",
+          address: "Registered Municipal Jurisdiction",
+          vehicleClass: "LMV Private Vehicle"
+        };
+        state.rtoRegistry[plate] = ownerData;
+      }
+      // Write newly fetched owner data to D2
+      const newCacheEntry = {
+        plate: ownerData.plate,
+        ownerName: ownerData.ownerName,
+        phone: ownerData.phone,
+        email: ownerData.email,
+        vehicleClass: ownerData.vehicleClass,
+        source: "RTO API Fetch (P2.2)",
+        cachedAt: new Date().toISOString().slice(0, 19)
+      };
+      const existingIdx = state.d2OwnerCache.findIndex((c) => c.plate === plate);
+      if (existingIdx >= 0) state.d2OwnerCache[existingIdx] = newCacheEntry;
+      else state.d2OwnerCache.unshift(newCacheEntry);
+    }
+
+    // Sub-process 2.3: Calculate Fine & Repeat-Offender Penalties (check prior violations in D1)
+    const priorCount = state.d1Violations.filter(
+      (v) => v.plate === plate && v.challanId !== challanId && v.status !== "Cancelled"
+    ).length;
+    const repeatPenalty = priorCount > 0 ? rule.repeatPenalty : 0;
+    const totalFine = rule.baseFine + repeatPenalty;
+
+    // Sub-process 2.4: Dispatch SMS/Email Notice & update D1 status to 'Issued'
+    record.ownerName = ownerData.ownerName;
+    record.repeatPenalty = repeatPenalty;
+    record.totalFine = totalFine;
+    record.cacheHit = cacheHit;
+    record.status = "Issued";
+
+    pushNotification(
+      "SMS + Email",
+      `${ownerData.ownerName} (${ownerData.phone})`,
+      `E-Challan Issued — ${challanId}`,
+      `${rule.code} (${rule.title}). Total Fine: Rs. ${totalFine.toLocaleString("en-IN")}. Due: ${record.dueDate}.`
+    );
+
+    saveState(state);
+    return { record, ownerData, cacheHit, priorCount };
+  }
+
+  // Process 3.0: Process Fine Payment
+  function payChallan(challanId, method, cardLast4) {
+    const rec = state.d1Violations.find((v) => v.challanId === challanId);
+    if (!rec) throw new Error("Challan not found.");
+    if (rec.status === "Paid") throw new Error("This E-Challan is already paid.");
+    if (rec.status === "Cancelled") throw new Error("Cancelled E-Challans do not require payment.");
+    if (rec.status === "Disputed") throw new Error("This E-Challan is on hold pending dispute adjudication.");
+
+    const txnId = "PGW-TXN-" + Math.floor(100000 + Math.random() * 899999);
+    const authCode = "AUTH-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+    const paidAt = formatDateTime(new Date());
+
+    let methodToken = "UPI Instant (Tokenized)";
+    if (method === "CARD") {
+      const digits = (cardLast4 || "8891").replace(/\D/g, "").slice(-4) || "8891";
+      methodToken = `CARD •••• ${digits} (Tokenized)`;
+    } else if (method === "NETBANK") {
+      methodToken = "NetBanking •••• 01 (Tokenized)";
+    }
+
+    const txn = {
+      txnId,
+      authCode,
+      challanId: rec.challanId,
+      plate: rec.plate,
+      methodToken,
+      amount: rec.totalFine,
+      paidAt
+    };
+
+    // ACID-style synchronized update across D3 and D1
+    state.d3Payments.unshift(txn);
+    rec.status = "Paid";
+
+    const owner = state.d2OwnerCache.find((c) => c.plate === rec.plate);
+    pushNotification(
+      "Email + SMS",
+      owner ? `${owner.ownerName} (${owner.phone})` : rec.ownerName,
+      `Payment Receipt — ${rec.challanId}`,
+      `Paid Rs. ${rec.totalFine.toLocaleString("en-IN")} via ${txnId}. Official receipt generated.`
+    );
+
+    saveState(state);
+    return { record: rec, transaction: txn };
+  }
+
+  // Process 4.1 & 4.2: Submit Citizen Dispute / Appeal
+  function submitDispute(challanId, reason, statement, attachmentName) {
+    const rec = state.d1Violations.find((v) => v.challanId === challanId);
+    if (!rec) throw new Error("Challan not found.");
+    if (rec.status !== "Issued" && rec.status !== "Active") {
+      throw new Error(`Cannot appeal a citation with status '${rec.status}'.`);
+    }
+
+    const disputeId = `DSP-2026-${state.nextDisputeSeq++}`;
+    const dispute = {
+      disputeId,
+      challanId: rec.challanId,
+      plate: rec.plate,
+      ownerName: rec.ownerName,
+      reason,
+      statement: statement.trim(),
+      attachmentName: attachmentName || "citizen_permit_reference.pdf",
+      submittedAt: formatDateTime(new Date()),
+      status: "Pending Review",
+      reviewerNotes: "",
+      resolvedAt: null
+    };
+
+    state.d4Disputes.unshift(dispute);
+    rec.status = "Disputed"; // Freeze late-fee escalation (FR-4.2)
+
+    pushNotification(
+      "Email",
+      rec.ownerName,
+      `Dispute Logged — ${disputeId}`,
+      `Appeal submitted for ${rec.challanId}. Status placed on hold ('Disputed') pending supervisor review.`
+    );
+
+    saveState(state);
+    return dispute;
+  }
+
+  // Process 4.3: Adjudicate Dispute (Approve / Reject)
+  function resolveDispute(disputeId, decision, reviewerNotes) {
+    const disp = state.d4Disputes.find((d) => d.disputeId === disputeId);
+    if (!disp) throw new Error("Dispute case not found.");
+    const rec = state.d1Violations.find((v) => v.challanId === disp.challanId);
+
+    disp.status = decision === "Approved" ? "Approved" : "Rejected";
+    disp.reviewerNotes = (reviewerNotes || "").trim() || (decision === "Approved" ? "Valid supporting proof verified." : "Field photographic evidence confirms violation.");
+    disp.resolvedAt = formatDateTime(new Date());
+
+    if (rec) {
+      rec.status = decision === "Approved" ? "Cancelled" : "Active";
+    }
+
+    pushNotification(
+      "SMS + Email",
+      disp.ownerName,
+      `Appeal ${disp.status} — ${disp.challanId}`,
+      `Dispute ${disp.disputeId} was ${disp.status}. Citation status is now '${rec ? rec.status : "Updated"}'.`
+    );
+
+    saveState(state);
+    return { dispute: disp, record: rec };
+  }
+
+  function updateFineRule(code, baseFine, repeatPenalty, dueDays) {
+    const rule = state.fineRules.find((r) => r.code === code);
+    if (!rule) return;
+    rule.baseFine = Math.max(0, Number(baseFine) || 0);
+    rule.repeatPenalty = Math.max(0, Number(repeatPenalty) || 0);
+    rule.dueDays = Math.max(1, Number(dueDays) || 15);
+    saveState(state);
+  }
+
+  function updateCacheTtl(days) {
+    state.config.cacheTtlDays = Math.max(1, Number(days) || 30);
+    saveState(state);
+  }
+
+  function resetDemo() {
+    state = createDefaultState();
+    saveState(state);
+    return state;
+  }
+
+  global.VPVSStore = {
+    getState: () => state,
+    generateEvidenceImage,
+    issueViolation,
+    payChallan,
+    submitDispute,
+    resolveDispute,
+    updateFineRule,
+    updateCacheTtl,
+    resetDemo
+  };
+})(window);
+
+</script>
+<script>
+/* Interactive StarUML DFD (Level 0, 1, 2), V-Model, and Master Schedule Gantt Renderers */
+(function (global) {
+  "use strict";
+
+  const ARROW_DEFS = `
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+      </marker>
+    </defs>`;
+
+  function entityBox(x, y, w, h, title, targetView) {
+    const cls = targetView ? "dfd-node-interactive" : "";
+    const attr = targetView ? `data-goto="${targetView}"` : "";
+    return `
+      <g class="${cls}" ${attr}>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#0f172a">${title}</text>
+      </g>`;
+  }
+
+  function processBox(x, y, w, h, num, line1, line2, targetView) {
+    const cls = targetView ? "dfd-node-interactive" : "";
+    const attr = targetView ? `data-goto="${targetView}"` : "";
+    return `
+      <g class="${cls}" ${attr}>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+        <line x1="${x}" y1="${y + 26}" x2="${x + w}" y2="${y + 26}" stroke="#1d4ed8" stroke-width="1.4"/>
+        <text x="${x + w / 2}" y="${y + 18}" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#1e40af">${num}</text>
+        <text x="${x + w / 2}" y="${y + 47}" text-anchor="middle" font-family="Inter,sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">${line1}</text>
+        ${line2 ? `<text x="${x + w / 2}" y="${y + 64}" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="600" fill="#334155">${line2}</text>` : ""}
+      </g>`;
+  }
+
+  function dataStoreBox(x, y, w, h, id, name) {
+    return `
+      <g class="dfd-node-interactive" data-goto="admin" data-admintab="datastores">
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <line x1="${x + 36}" y1="${y}" x2="${x + 36}" y2="${y + h}" stroke="#059669" stroke-width="1.8"/>
+        <text x="${x + 18}" y="${y + h / 2 + 4}" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#065f46">${id}</text>
+        <text x="${x + 46}" y="${y + h / 2 + 4}" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#0f172a">${name}</text>
+      </g>`;
+  }
+
+  function flowPath(d, labelX, labelY, label1, label2) {
+    return `
+      <g>
+        <path d="${d}" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="${labelX - 64}" y="${labelY - 12}" width="128" height="${label2 ? 28 : 16}" rx="4" fill="#f8fafc" opacity="0.92"/>
+        <text x="${labelX}" y="${labelY}" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#334155">${label1}</text>
+        ${label2 ? `<text x="${labelX}" y="${labelY + 13}" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#334155">${label2}</text>` : ""}
+      </g>`;
+  }
+
+  function renderDFD(level) {
+    if (String(level) === "0") {
+      return {
+        caption: "<strong>Level 0 Context Diagram:</strong> Process 0 (VPVS) connects four external entities — Traffic Warden, Vehicle Owner, RTO Registry Database, and Payment Gateway. Click Traffic Warden or Vehicle Owner to jump to their live portals.",
+        svg: `
+          <svg viewBox="0 0 880 420" xmlns="http://www.w3.org/2000/svg">
+            ${ARROW_DEFS}
+            ${entityBox(35, 45, 165, 64, "Traffic Warden", "warden")}
+            ${entityBox(680, 45, 165, 64, "Vehicle Owner", "citizen")}
+            ${entityBox(35, 305, 175, 68, "RTO Registry Database")}
+            ${entityBox(680, 305, 165, 68, "Payment Gateway")}
+            ${processBox(345, 160, 190, 96, "0", "Vehicle Parking", "Violation System", "home")}
+
+            ${flowPath("M 200 68 L 415 68 L 415 160", 308, 60, "violation details &", "photo evidence")}
+            ${flowPath("M 345 192 L 118 192 L 118 109", 215, 184, "ticket verification / print")}
+            ${flowPath("M 465 160 L 465 68 L 680 68", 575, 60, "e-challan notice /", "fine detail")}
+            ${flowPath("M 762 109 L 762 192 L 535 192", 650, 184, "appeal request &", "fine payment")}
+
+            ${flowPath("M 345 228 L 118 228 L 118 305", 225, 222, "license plate query")}
+            ${flowPath("M 210 339 L 415 339 L 415 256", 315, 333, "owner & vehicle details")}
+
+            ${flowPath("M 535 228 L 762 228 L 762 305", 650, 222, "payment txn request")}
+            ${flowPath("M 680 339 L 465 339 L 465 256", 575, 333, "payment auth & txn ID")}
+          </svg>`
+      };
+    }
+
+    if (String(level) === "1") {
+      return {
+        caption: "<strong>Level 1 System DFD:</strong> Decomposes Process 0 into Processes 1.0–5.0 backed by Data Stores D1–D4. Click any process (1.0–5.0) or data store (D1–D4) to open that live module!",
+        svg: `
+          <svg viewBox="0 0 940 520" xmlns="http://www.w3.org/2000/svg">
+            ${ARROW_DEFS}
+            ${entityBox(18, 200, 120, 62, "Traffic Warden", "warden")}
+            ${entityBox(800, 185, 122, 62, "Vehicle Owner", "citizen")}
+            ${entityBox(625, 22, 130, 56, "RTO Database")}
+            ${entityBox(800, 415, 122, 62, "Payment Gateway")}
+
+            ${processBox(180, 38, 135, 76, "1.0", "Validate", "Violation", "warden")}
+            ${processBox(415, 38, 155, 76, "2.0", "Retrieve & Issue", "E-Challan", "warden")}
+            ${processBox(565, 215, 150, 76, "3.0", "Process Fine", "Payment", "citizen")}
+            ${processBox(565, 330, 150, 76, "4.0", "Manage Disputes", "& Appeals", "admin")}
+            ${processBox(565, 435, 150, 70, "5.0", "Generate", "Reports", "admin")}
+
+            ${dataStoreBox(175, 165, 210, 38, "D1", "Violation Records")}
+            ${dataStoreBox(395, 165, 195, 38, "D2", "Vehicle & Owner Cache")}
+            ${dataStoreBox(175, 290, 210, 38, "D3", "Payment Transactions")}
+            ${dataStoreBox(175, 360, 210, 38, "D4", "Dispute Logs")}
+
+            ${flowPath("M 78 200 L 78 76 L 180 76", 125, 68, "validated violation")}
+            ${flowPath("M 248 114 L 248 165", 295, 140, "violation details")}
+            ${flowPath("M 315 76 L 415 76", 365, 68, "unprocessed data")}
+            ${flowPath("M 625 46 L 570 46", 598, 38, "verified owner")}
+            ${flowPath("M 570 62 L 625 62", 598, 76, "plate number")}
+            ${flowPath("M 492 114 L 492 165", 492, 140, "fetch owner")}
+            ${flowPath("M 570 86 L 861 86 L 861 185", 740, 80, "e-challan notice")}
+
+            ${flowPath("M 800 205 L 715 205 L 715 230", 760, 196, "challan ID & pay")}
+            ${flowPath("M 715 256 L 800 256 L 800 230", 760, 272, "payment receipt")}
+            ${flowPath("M 565 240 L 420 240 L 420 188 L 385 188", 470, 232, "paid status")}
+            ${flowPath("M 565 268 L 440 268 L 440 309 L 385 309", 470, 302, "txn record")}
+
+            ${flowPath("M 840 247 L 840 355 L 715 355", 785, 348, "appeal & docs")}
+            ${flowPath("M 715 385 L 875 385 L 875 247", 795, 398, "appeal decision")}
+            ${flowPath("M 565 378 L 385 378", 475, 370, "save dispute case")}
+
+            ${flowPath("M 861 247 L 861 415", 895, 330, "gateway")}
+            ${flowPath("M 155 184 L 145 184 L 145 470 L 565 470", 355, 462, "D1 violation records")}
+            ${flowPath("M 565 485 L 78 485 L 78 262", 315, 498, "performance & collection reports")}
+          </svg>`
+      };
+    }
+
+    return {
+      caption: "<strong>Level 2 Detail DFD (Process 2.0 Decomposition):</strong> Shows cache-first owner lookup (Sub-process 2.1 &rarr; D2), fallback external RTO API lookup (2.2), repeat-offender fine engine (2.3), and SMS/Email E-Challan dispatch updating D1 to 'Issued' (2.4).",
+      svg: `
+        <svg viewBox="0 0 900 440" xmlns="http://www.w3.org/2000/svg">
+          ${ARROW_DEFS}
+          ${dataStoreBox(250, 25, 210, 40, "D1", "Violation Records")}
+          ${dataStoreBox(22, 165, 195, 46, "D2", "Vehicle & Owner Cache")}
+          ${entityBox(275, 345, 165, 58, "RTO Database")}
+          ${entityBox(730, 335, 145, 58, "Vehicle Owner", "citizen")}
+
+          ${processBox(275, 135, 160, 74, "2.1", "Check Local", "Owner Cache", "warden")}
+          ${processBox(400, 245, 175, 74, "2.2", "Fetch External RTO", "Registry Data", "warden")}
+          ${processBox(535, 135, 155, 74, "2.3", "Calculate Fine", "& Penalties", "admin")}
+          ${processBox(725, 135, 155, 74, "2.4", "Dispatch E-Challan", "Notification", "warden")}
+
+          ${flowPath("M 355 65 L 355 135", 355, 100, "unprocessed data")}
+          ${flowPath("M 275 178 L 217 178", 246, 168, "plate check")}
+          ${flowPath("M 217 198 L 275 198", 246, 214, "cached owner")}
+          ${flowPath("M 355 209 L 355 270 L 400 270", 355, 240, "cache miss")}
+          ${flowPath("M 400 296 L 120 296 L 120 211", 255, 288, "cache new owner data")}
+          ${flowPath("M 360 345 L 360 300 L 400 300", 315, 326, "API lookup")}
+          ${flowPath("M 440 345 L 440 319", 495, 334, "verified owner")}
+
+          ${flowPath("M 435 172 L 535 172", 485, 162, "verified owner")}
+          ${flowPath("M 575 260 L 612 260 L 612 209", 625, 242, "RTO owner")}
+          ${flowPath("M 690 172 L 725 172", 708, 156, "fine & due date")}
+          ${flowPath("M 802 135 L 802 45 L 460 45", 645, 38, "update status to 'Issued'")}
+          ${flowPath("M 802 209 L 802 335", 802, 275, "SMS / Email Notice")}
+        </svg>`
+    };
+  }
+
+  function renderVModel() {
+    return `
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+        ${ARROW_DEFS}
+        <!-- Left Descending Leg -->
+        <rect x="20" y="20" width="210" height="48" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="125" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">User Requirements (URD)</text>
+        <text x="125" y="58" text-anchor="middle" font-size="10.5" fill="#475569">Stakeholder &amp; Field Needs</text>
+
+        <rect x="90" y="84" width="210" height="48" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="195" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Software Requirements (SRS)</text>
+        <text x="195" y="122" text-anchor="middle" font-size="10.5" fill="#475569">StarUML DFD L0, L1 &amp; L2 Baseline</text>
+
+        <rect x="160" y="148" width="210" height="48" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="265" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Architecture Spec (ADD)</text>
+        <text x="265" y="186" text-anchor="middle" font-size="10.5" fill="#475569">Microservices, RTO &amp; Payment APIs</text>
+
+        <rect x="230" y="212" width="210" height="48" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="335" y="234" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Detailed Design (DDD)</text>
+        <text x="335" y="250" text-anchor="middle" font-size="10.5" fill="#475569">D1–D4 Schemas &amp; Sub-processes 2.1–2.4</text>
+
+        <!-- Base Implementation -->
+        <rect x="448" y="242" width="185" height="48" rx="8" fill="#0b1528" stroke="#0b1528"/>
+        <text x="540" y="264" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Implementation &amp; Coding</text>
+        <text x="540" y="280" text-anchor="middle" font-size="10.5" fill="#94a3b8">Java / Spring Boot, Web &amp; Mobile</text>
+
+        <!-- Right Ascending Leg -->
+        <rect x="470" y="180" width="205" height="46" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="572" y="201" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Unit Testing (UTP)</text>
+        <text x="572" y="216" text-anchor="middle" font-size="10.5" fill="#475569">Fine Engine &amp; Validator Verification</text>
+
+        <rect x="545" y="122" width="205" height="46" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="647" y="143" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Integration Testing (ITP)</text>
+        <text x="647" y="158" text-anchor="middle" font-size="10.5" fill="#475569">D2 Cache, RTO API &amp; Webhooks</text>
+
+        <rect x="615" y="68" width="205" height="46" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="717" y="89" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">System Testing (STP)</text>
+        <text x="717" y="104" text-anchor="middle" font-size="10.5" fill="#475569">End-to-End E-Challan &amp; Payment Flow</text>
+
+        <rect x="660" y="14" width="205" height="46" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="762" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Acceptance Testing (ATP)</text>
+        <text x="762" y="50" text-anchor="middle" font-size="10.5" fill="#475569">Warden &amp; Citizen UAT Sign-off</text>
+
+        <!-- Horizontal Verification Dashed Links -->
+        <line x1="230" y1="42" x2="660" y2="42" stroke="#64748b" stroke-dasharray="5 4" stroke-width="1.5"/>
+        <text x="445" y="36" text-anchor="middle" font-size="10.5" fill="#475569">Validates URD</text>
+
+        <line x1="300" y1="102" x2="615" y2="95" stroke="#64748b" stroke-dasharray="5 4" stroke-width="1.5"/>
+        <text x="455" y="92" text-anchor="middle" font-size="10.5" fill="#475569">Verifies SRS</text>
+
+        <line x1="370" y1="168" x2="545" y2="150" stroke="#64748b" stroke-dasharray="5 4" stroke-width="1.5"/>
+        <text x="458" y="152" text-anchor="middle" font-size="10.5" fill="#475569">Verifies ADD</text>
+
+        <line x1="440" y1="228" x2="470" y2="210" stroke="#64748b" stroke-dasharray="5 4" stroke-width="1.5"/>
+      </svg>`;
+  }
+
+  function renderGantt() {
+    const deliverables = [
+      { id: 1, name: "1. Preliminary Project Plan (SPMP)", lead: "Fatin Izzyan", days: 9, start: 0, dates: "03.12 – 11.12.2026", color: "#1e3a8a" },
+      { id: 2, name: "2. Requirements Spec (SRS & DFDs)", lead: "Tham Mei Yee", days: 7, start: 9, dates: "12.12 – 18.12.2026", color: "#1d4ed8" },
+      { id: 3, name: "3. System Analysis (StarUML Models)", lead: "Sakinah Binti Mohd Azam", days: 9, start: 16, dates: "19.12 – 27.12.2026", color: "#2563eb" },
+      { id: 4, name: "4. Architecture Specification (ADD)", lead: "Nur Hidayah Binti Mazni", days: 13, start: 25, dates: "28.12 – 09.01.2027", color: "#0d9488" },
+      { id: 5, name: "5. Component / Object Spec (DDD)", lead: "Rofithah Binti Omar", days: 9, start: 38, dates: "10.01 – 18.01.2027", color: "#059669" },
+      { id: 6, name: "6. Source Code & Build (P1.0–P5.0)", lead: "Nur Hidayah & Team", days: 14, start: 47, dates: "19.01 – 01.02.2027", color: "#d97706" },
+      { id: 7, name: "7. Test Plan & QA Execution (SVVP)", lead: "Tham Mei Yee (QAM)", days: 7, start: 61, dates: "02.02 – 08.02.2027", color: "#dc2626" },
+      { id: 8, name: "8. Final Product Demo & Handover", lead: "Fatin Izzyan & Team", days: 5, start: 68, dates: "09.02 – 13.02.2027", color: "#4f46e5" }
+    ];
+
+    const totalDays = 73;
+    const rows = deliverables.map((d) => {
+      const leftPct = ((d.start / totalDays) * 100).toFixed(2);
+      const widthPct = ((d.days / totalDays) * 100).toFixed(2);
+      return `
+        <div style="display:grid;grid-template-columns:255px 145px 1fr 125px;gap:0.75rem;align-items:center;padding:0.45rem 0;border-bottom:1px solid #e2e8f0;font-size:0.84rem;">
+          <div style="font-weight:600;color:#0f172a;">${d.name}</div>
+          <div style="color:#475569;font-size:0.8rem;">${d.lead}</div>
+          <div style="background:#f1f5f9;border-radius:6px;height:20px;position:relative;overflow:hidden;">
+            <div style="position:absolute;left:${leftPct}%;width:${widthPct}%;top:2px;bottom:2px;background:${d.color};border-radius:4px;color:#fff;font-size:0.72rem;display:flex;align-items:center;justify-content:center;font-weight:700;">
+              ${d.days}d
+            </div>
+          </div>
+          <div style="font-family:monospace;font-size:0.76rem;color:#334155;text-align:right;">${d.dates}</div>
+        </div>`;
+    }).join("");
+
+    return `<div>${rows}</div>`;
+  }
+
+  global.VPVSDiagrams = {
+    renderDFD,
+    renderVModel,
+    renderGantt
+  };
+})(window);
+
+</script>
+<script>
+/* VPVS Main Application Controller */
+(function (global) {
+  "use strict";
+
+  const Store = global.VPVSStore;
+  const Diagrams = global.VPVSDiagrams;
+
+  let currentView = "home";
+  let currentDfdLevel = "1";
+  let wardenPhotoDataUrl = "";
+  let lastFilteredReportRows = [];
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatRs(num) {
+    return "Rs. " + Number(num || 0).toLocaleString("en-IN");
+  }
+
+  function toast(msg, type) {
+    const wrap = document.getElementById("toast-container");
+    const el = document.createElement("div");
+    el.className = "toast" + (type === "warn" ? " toast-warn" : type === "error" ? " toast-error" : "");
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.remove();
+    }, 3800);
+  }
+
+  function switchView(viewName, subTab) {
+    currentView = viewName;
+    document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+    const target = document.getElementById("view-" + viewName);
+    if (target) target.classList.add("active");
+
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.view === viewName);
+    });
+
+    if (viewName === "admin" && subTab) {
+      switchAdminTab(subTab);
+    }
+
+    renderActiveView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function switchAdminTab(tabName) {
+    document.querySelectorAll("[data-admintab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.admintab === tabName);
+    });
+    document.querySelectorAll("#view-admin .subtab-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === "admintab-" + tabName);
+    });
+    renderAdmin();
+  }
+
+  function switchDocsTab(tabName) {
+    document.querySelectorAll("[data-docstab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.docstab === tabName);
+    });
+    document.querySelectorAll("#view-docs .subtab-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === "docstab-" + tabName);
+    });
+  }
+
+  function renderActiveView() {
+    renderHome();
+    if (currentView === "citizen") renderCitizenResults();
+    if (currentView === "warden") populateViolationSelects();
+    if (currentView === "admin") renderAdmin();
+    if (currentView === "docs") renderDocs();
+    updateDisputeBadge();
+  }
+
+  function updateDisputeBadge() {
+    const pending = Store.getState().d4Disputes.filter((d) => d.status === "Pending Review").length;
+    const badge = document.getElementById("badge-pending-disputes");
+    if (badge) badge.textContent = String(pending);
+  }
+
+  /* ==================== HOME VIEW ==================== */
+  function renderHome() {
+    const st = Store.getState();
+    const total = st.d1Violations.length;
+    const paidSum = st.d3Payments.reduce((acc, p) => acc + p.amount, 0);
+    const pendingFines = st.d1Violations
+      .filter((v) => v.status === "Issued" || v.status === "Active")
+      .reduce((acc, v) => acc + v.totalFine, 0);
+    const pendingDisputes = st.d4Disputes.filter((d) => d.status === "Pending Review").length;
+
+    const kpiHtml = `
+      <div class="kpi-mini"><span>Total Citations (D1)</span><strong>${total}</strong></div>
+      <div class="kpi-mini"><span>Collected Revenue (D3)</span><strong>${formatRs(paidSum)}</strong></div>
+      <div class="kpi-mini"><span>Outstanding Fines</span><strong>${formatRs(pendingFines)}</strong></div>
+      <div class="kpi-mini"><span>Pending Disputes (D4)</span><strong>${pendingDisputes}</strong></div>
+    `;
+    document.getElementById("home-kpis").innerHTML = kpiHtml;
+
+    const totalLookups = (st.stats.cacheHits || 0) + (st.stats.cacheMisses || 0);
+    const hitRate = totalLookups ? Math.round((st.stats.cacheHits / totalLookups) * 100) : 0;
+    document.getElementById("home-cache-rate").textContent = `${hitRate}% (${st.stats.cacheHits}/${totalLookups} hits)`;
+    document.getElementById("home-cache-bar").style.width = `${hitRate}%`;
+
+    const tbody = document.getElementById("home-recent-tbody");
+    tbody.innerHTML = st.d1Violations.slice(0, 6).map((v) => `
+      <tr>
+        <td class="mono"><strong>${esc(v.challanId)}</strong></td>
+        <td class="mono">${esc(v.plate)}</td>
+        <td><code>${esc(v.violationCode)}</code> ${esc(v.violationTitle)}</td>
+        <td><div>${esc(v.zone)}</div><small class="muted">${esc(v.timestamp)}</small></td>
+        <td><strong>${formatRs(v.totalFine)}</strong></td>
+        <td><span class="status-badge status-${esc(v.status.split(" ")[0])}">${esc(v.status)}</span></td>
+        <td><button class="btn btn-outline btn-sm" data-inspect-challan="${esc(v.challanId)}">View / Pay</button></td>
+      </tr>
+    `).join("");
+  }
+
+  /* ==================== CITIZEN PORTAL (P3.0 & P4.0) ==================== */
+  function renderCitizenResults(overrideQuery) {
+    const input = document.getElementById("citizen-query");
+    const query = (overrideQuery !== undefined ? overrideQuery : input.value).trim().toUpperCase();
+    const st = Store.getState();
+
+    const matches = query
+      ? st.d1Violations.filter(
+          (v) => v.challanId.toUpperCase().includes(query) || v.plate.toUpperCase().includes(query)
+        )
+      : st.d1Violations;
+
+    const container = document.getElementById("citizen-results");
+    if (!matches.length) {
+      container.innerHTML = `
+        <div class="card" style="grid-column:1/-1;text-align:center;padding:2rem;">
+          <h3>No E-Challan Records Found</h3>
+          <p class="muted">No citations matched <code>${esc(query)}</code> in Data Store D1. Try one of the quick lookup samples above or click "Show All Demo Citations".</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = matches.map((v) => {
+      const txn = st.d3Payments.find((p) => p.challanId === v.challanId);
+      const disp = st.d4Disputes.find((d) => d.challanId === v.challanId);
+      const canPay = v.status === "Issued" || v.status === "Active";
+      const canAppeal = v.status === "Issued" || v.status === "Active";
+
+      return `
+        <article class="challan-card">
+          <div class="challan-card-top">
+            <div>
+              <div class="challan-id-label">${esc(v.challanId)}</div>
+              <small class="muted">Plate: <strong class="mono">${esc(v.plate)}</strong> · Owner: ${esc(v.ownerName)}</small>
+            </div>
+            <span class="status-badge status-${esc(v.status.split(" ")[0])}">${esc(v.status)}</span>
+          </div>
+
+          <div class="challan-photo-wrap">
+            <img src="${esc(v.photoUrl)}" alt="Violation photo evidence for ${esc(v.challanId)}" />
+            <div class="photo-overlay-badge">
+              <span>GPS: ${esc(v.gps)}</span>
+              <span>${esc(v.timestamp)}</span>
+            </div>
+          </div>
+
+          <div class="challan-body">
+            <div class="meta-kv-grid">
+              <div class="meta-kv"><span>Violation</span><strong>${esc(v.violationCode)} — ${esc(v.violationTitle)}</strong></div>
+              <div class="meta-kv"><span>Patrol Zone</span><strong>${esc(v.zone)}</strong></div>
+              <div class="meta-kv"><span>Warden / Lookup</span><strong>${esc(v.wardenId)} (${v.cacheHit ? "D2 Cache Hit" : "RTO Sync"})</strong></div>
+              <div class="meta-kv"><span>Payment Due Date</span><strong>${esc(v.dueDate)}</strong></div>
+            </div>
+
+            <div class="fine-breakdown">
+              <div class="fine-line"><span>Base Statutory Fine</span><span>${formatRs(v.baseFine)}</span></div>
+              <div class="fine-line"><span>Repeat-Offender Surcharge</span><span>${formatRs(v.repeatPenalty)}</span></div>
+              <div class="fine-line fine-total"><span>Total Payable</span><span>${formatRs(v.totalFine)}</span></div>
+            </div>
+
+            ${disp ? `<div class="alert alert-info"><strong>Dispute ${esc(disp.disputeId)} (${esc(disp.status)}):</strong> ${esc(disp.reason)}${disp.reviewerNotes ? `<br/><small>Reviewer: ${esc(disp.reviewerNotes)}</small>` : ""}</div>` : ""}
+            ${txn ? `<div class="alert" style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;"><strong>Settled:</strong> ${esc(txn.txnId)} (${esc(txn.methodToken)}) on ${esc(txn.paidAt)}</div>` : ""}
+
+            <div class="challan-actions">
+              ${canPay ? `<button class="btn btn-emerald btn-sm" data-open-pay="${esc(v.challanId)}">Pay Now (${formatRs(v.totalFine)})</button>` : ""}
+              ${canAppeal ? `<button class="btn btn-outline btn-sm" data-open-dispute="${esc(v.challanId)}">Raise Dispute / Appeal</button>` : ""}
+              ${txn ? `<button class="btn btn-primary btn-sm" data-open-receipt="${esc(v.challanId)}">View / Print Digital Receipt</button>` : ""}
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  /* ==================== PAYMENT & DISPUTE MODALS ==================== */
+  function openPaymentModal(challanId) {
+    const rec = Store.getState().d1Violations.find((v) => v.challanId === challanId);
+    if (!rec) return;
+    document.getElementById("pay-challan-id").value = rec.challanId;
+    document.getElementById("pay-summary-box").innerHTML = `
+      <div><strong>Challan ID:</strong> <span class="mono">${esc(rec.challanId)}</span> · <strong>Plate:</strong> <span class="mono">${esc(rec.plate)}</span></div>
+      <div><strong>Violation:</strong> ${esc(rec.violationTitle)}</div>
+      <div style="margin-top:0.35rem;font-size:1.05rem;"><strong>Payable Amount:</strong> <span style="color:#059669;font-weight:800;">${formatRs(rec.totalFine)}</span></div>
+    `;
+    document.getElementById("modal-payment").classList.remove("hidden");
+  }
+
+  function openDisputeModal(challanId) {
+    const rec = Store.getState().d1Violations.find((v) => v.challanId === challanId);
+    if (!rec) return;
+    document.getElementById("disp-challan-id").value = rec.challanId;
+    document.getElementById("disp-summary-box").innerHTML = `
+      <div><strong>Challan ID:</strong> <span class="mono">${esc(rec.challanId)}</span> · <strong>Plate:</strong> <span class="mono">${esc(rec.plate)}</span></div>
+      <div><strong>Recorded At:</strong> ${esc(rec.timestamp)} · ${esc(rec.zone)}</div>
+    `;
+    document.getElementById("disp-statement").value = "";
+    document.getElementById("modal-dispute").classList.remove("hidden");
+  }
+
+  function openReceiptModal(challanId) {
+    const st = Store.getState();
+    const rec = st.d1Violations.find((v) => v.challanId === challanId);
+    const txn = st.d3Payments.find((p) => p.challanId === challanId);
+    if (!rec || !txn) return;
+
+    document.getElementById("receipt-print-area").innerHTML = `
+      <div class="receipt-sheet">
+        <div class="receipt-top">
+          <div>
+            <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:#475569;">Municipal Traffic Enforcement &amp; Smart Mobility Authority</div>
+            <h3 style="margin:0.2rem 0;">VPVS Official Digital Payment Receipt</h3>
+            <small class="muted">Process 3.0 · PCI-DSS Tokenized Reconciliation</small>
+          </div>
+          <div class="receipt-stamp">PAID &amp; SETTLED</div>
+        </div>
+        <div class="meta-kv-grid" style="margin-bottom:1rem;">
+          <div class="meta-kv"><span>Gateway Transaction ID</span><strong class="mono">${esc(txn.txnId)}</strong></div>
+          <div class="meta-kv"><span>Authorization Code</span><strong class="mono">${esc(txn.authCode)}</strong></div>
+          <div class="meta-kv"><span>E-Challan ID</span><strong class="mono">${esc(rec.challanId)}</strong></div>
+          <div class="meta-kv"><span>Vehicle License Plate</span><strong class="mono">${esc(rec.plate)}</strong></div>
+          <div class="meta-kv"><span>Registered Owner</span><strong>${esc(rec.ownerName)}</strong></div>
+          <div class="meta-kv"><span>Payment Timestamp</span><strong>${esc(txn.paidAt)}</strong></div>
+          <div class="meta-kv"><span>Payment Method Token</span><strong>${esc(txn.methodToken)}</strong></div>
+          <div class="meta-kv"><span>Violation Code</span><strong>${esc(rec.violationCode)} — ${esc(rec.violationTitle)}</strong></div>
+        </div>
+        <div class="fine-breakdown">
+          <div class="fine-line"><span>Base Fine</span><span>${formatRs(rec.baseFine)}</span></div>
+          <div class="fine-line"><span>Repeat Penalty</span><span>${formatRs(rec.repeatPenalty)}</span></div>
+          <div class="fine-line fine-total"><span>Total Amount Settled</span><span>${formatRs(txn.amount)}</span></div>
+        </div>
+        <p style="margin-top:0.9rem;font-size:0.76rem;color:#475569;">
+          This computer-generated receipt confirms atomic settlement across Data Stores D1 (Violation Records) and D3 (Payment Transactions).
+        </p>
+      </div>
+    `;
+    document.getElementById("modal-receipt").classList.remove("hidden");
+  }
+
+  /* ==================== WARDEN CONSOLE (P1.0 & P2.0) ==================== */
+  function populateViolationSelects() {
+    const rules = Store.getState().fineRules;
+    const wSel = document.getElementById("w-violation");
+    const curW = wSel.value;
+    wSel.innerHTML = rules.map((r) =>
+      `<option value="${esc(r.code)}">${esc(r.code)} — ${esc(r.title)} (${formatRs(r.baseFine)})</option>`
+    ).join("");
+    if (curW) wSel.value = curW;
+
+    const repCat = document.getElementById("rep-category");
+    if (repCat) {
+      const curR = repCat.value;
+      repCat.innerHTML = `<option value="ALL">All Categories</option>` + rules.map((r) =>
+        `<option value="${esc(r.code)}">${esc(r.code)} — ${esc(r.title)}</option>`
+      ).join("");
+      if (curR) repCat.value = curR;
+    }
+  }
+
+  function resetPipelineUI() {
+    document.getElementById("pipeline-status-badge").textContent = "Idle";
+    document.querySelectorAll("#warden-pipeline-steps li").forEach((li) => {
+      li.className = "";
+    });
+  }
+
+  function animatePipeline(result) {
+    const steps = document.querySelectorAll("#warden-pipeline-steps li");
+    const badge = document.getElementById("pipeline-status-badge");
+    badge.textContent = "Executing...";
+    steps.forEach((li) => { li.className = ""; });
+
+    const setStep = (code, cls, text) => {
+      const li = document.querySelector(`#warden-pipeline-steps li[data-step="${code}"]`);
+      if (!li) return;
+      li.className = cls;
+      li.querySelector(".p-step-detail").textContent = text;
+    };
+
+    setStep("1.0", "step-running", "Validating syntax, GPS & photo evidence...");
+    setTimeout(() => {
+      setStep("1.0", "step-done", `Persisted ${result.record.challanId} to D1 ('Unprocessed')`);
+      setStep("2.1", "step-running", `Querying D2 Owner Cache for ${result.record.plate}...`);
+    }, 220);
+
+    setTimeout(() => {
+      if (result.cacheHit) {
+        setStep("2.1", "step-done", `CACHE HIT (< 45 ms) — Owner: ${result.ownerData.ownerName}`);
+        setStep("2.2", "step-skipped", "Skipped external RTO API (D2 cache hit saved API quota)");
+      } else {
+        setStep("2.1", "step-done", "CACHE MISS in D2 — forwarding to Sub-process 2.2");
+        setStep("2.2", "step-done", `RTO API fetched ${result.ownerData.ownerName} & cached in D2`);
+      }
+      setStep("2.3", "step-running", "Checking D1 repeat history & computing fine...");
+    }, 520);
+
+    setTimeout(() => {
+      setStep("2.3", "step-done", `Base ${formatRs(result.record.baseFine)} + Repeat ${formatRs(result.record.repeatPenalty)} = ${formatRs(result.record.totalFine)}`);
+      setStep("2.4", "step-done", `SMS/Email dispatched to ${result.ownerData.phone} · D1 = 'Issued'`);
+      badge.textContent = "Completed (Issued)";
+      renderThermalSlip(result);
+    }, 850);
+  }
+
+  function renderThermalSlip(result) {
+    const r = result.record;
+    const slipEl = document.getElementById("warden-ticket-output");
+    slipEl.className = "thermal-slip";
+    slipEl.innerHTML = `
+      <h4>MUNICIPAL PARKING ENFORCEMENT SLIP</h4>
+      <div class="thermal-row"><span>E-Challan ID:</span><strong>${esc(r.challanId)}</strong></div>
+      <div class="thermal-row"><span>License Plate:</span><strong>${esc(r.plate)}</strong></div>
+      <div class="thermal-row"><span>Owner (RTO):</span><span>${esc(r.ownerName)}</span></div>
+      <div class="thermal-row"><span>Violation:</span><span>${esc(r.violationCode)}</span></div>
+      <div class="thermal-row"><span>Zone:</span><span>${esc(r.zone.split("—")[0].trim())}</span></div>
+      <div class="thermal-row"><span>GPS:</span><span>${esc(r.gps)}</span></div>
+      <div class="thermal-row"><span>Issued At:</span><span>${esc(r.timestamp)}</span></div>
+      <div class="thermal-row"><span>Lookup Mode:</span><span>${result.cacheHit ? "D2 Cache Hit" : "RTO API Fetch"}</span></div>
+      <div class="thermal-row" style="border-top:1px dashed #64748b;margin-top:0.35rem;padding-top:0.35rem;">
+        <strong>TOTAL FINE:</strong><strong>${formatRs(r.totalFine)}</strong>
+      </div>
+      <div class="thermal-row"><span>Pay Due Date:</span><span>${esc(r.dueDate)}</span></div>
+      <div style="text-align:center;margin-top:0.5rem;font-size:0.72rem;">Pay or appeal online at VPVS Citizen Portal</div>
+    `;
+    document.getElementById("btn-print-slip").disabled = false;
+  }
+
+  /* ==================== ADMIN: DISPUTES, REPORTS, RULES, DATA STORES ==================== */
+  function renderAdmin() {
+    renderAdminDisputes();
+    populateViolationSelects();
+    renderAdminReports();
+    renderAdminRules();
+    renderDataStores();
+  }
+
+  function renderAdminDisputes() {
+    const st = Store.getState();
+    const wrap = document.getElementById("admin-disputes-list");
+    if (!st.d4Disputes.length) {
+      wrap.innerHTML = `<div class="card"><p class="muted">No dispute cases logged in Data Store D4.</p></div>`;
+      return;
+    }
+
+    wrap.innerHTML = st.d4Disputes.map((d) => {
+      const rec = st.d1Violations.find((v) => v.challanId === d.challanId);
+      const isPending = d.status === "Pending Review";
+      return `
+        <div class="dispute-review-card">
+          <div class="card-header" style="margin-bottom:0.4rem;">
+            <div>
+              <strong class="mono">${esc(d.disputeId)}</strong> · Challan <strong class="mono">${esc(d.challanId)}</strong> (${esc(d.plate)})
+              <div class="muted">Submitted by ${esc(d.ownerName)} on ${esc(d.submittedAt)}</div>
+            </div>
+            <span class="status-badge status-${esc(d.status.split(" ")[0])}">${esc(d.status)}</span>
+          </div>
+
+          <div class="dispute-compare">
+            <div>
+              <div class="muted" style="margin-bottom:0.25rem;font-weight:600;">Warden Field Evidence (D1)</div>
+              ${rec ? `<img src="${esc(rec.photoUrl)}" alt="Evidence for ${esc(d.challanId)}" />` : ""}
+              <small class="muted">${rec ? `${esc(rec.violationCode)} · ${esc(rec.gps)}` : ""}</small>
+            </div>
+            <div class="dispute-box">
+              <strong>Citizen Appeal Reason (D4)</strong>
+              <p style="margin-top:0.35rem;"><strong>${esc(d.reason)}</strong></p>
+              <p>${esc(d.statement)}</p>
+              <small class="muted">Attachment: <code>${esc(d.attachmentName)}</code></small>
+            </div>
+            <div class="dispute-box">
+              <strong>Supervisor Adjudication (FR-4.3)</strong>
+              ${isPending ? `
+                <div class="form-group" style="margin-top:0.5rem;">
+                  <label>Reviewer Decision Notes</label>
+                  <input type="text" id="rev-note-${esc(d.disputeId)}" placeholder="Optional adjudication notes..." />
+                </div>
+                <div class="btn-row" style="margin-top:0.75rem;">
+                  <button class="btn btn-emerald btn-sm" data-resolve-dispute="${esc(d.disputeId)}" data-decision="Approved">Approve (Cancel Challan)</button>
+                  <button class="btn btn-danger btn-sm" data-resolve-dispute="${esc(d.disputeId)}" data-decision="Rejected">Reject (Mark Active)</button>
+                </div>
+              ` : `
+                <p style="margin-top:0.4rem;"><strong>Decision:</strong> ${esc(d.status)}</p>
+                <p><strong>Notes:</strong> ${esc(d.reviewerNotes)}</p>
+                <small class="muted">Resolved: ${esc(d.resolvedAt)}</small>
+              `}
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderAdminReports() {
+    const st = Store.getState();
+    const zoneFilter = document.getElementById("rep-zone").value;
+    const statusFilter = document.getElementById("rep-status").value;
+    const catFilter = document.getElementById("rep-category").value;
+    const fromDate = document.getElementById("rep-from").value;
+    const toDate = document.getElementById("rep-to").value;
+
+    const rows = st.d1Violations.filter((v) => {
+      if (zoneFilter !== "ALL" && v.zone !== zoneFilter) return false;
+      if (statusFilter !== "ALL" && v.status !== statusFilter) return false;
+      if (catFilter !== "ALL" && v.violationCode !== catFilter) return false;
+      const vDate = v.timestamp.slice(0, 10);
+      if (fromDate && vDate < fromDate) return false;
+      if (toDate && vDate > toDate) return false;
+      return true;
+    });
+    lastFilteredReportRows = rows;
+
+    const totalAmt = rows.reduce((a, r) => a + r.totalFine, 0);
+    const collectedAmt = rows.filter((r) => r.status === "Paid").reduce((a, r) => a + r.totalFine, 0);
+    const outstandingAmt = rows.filter((r) => r.status === "Issued" || r.status === "Active").reduce((a, r) => a + r.totalFine, 0);
+
+    document.getElementById("report-kpis").innerHTML = `
+      <div class="kpi-card"><span>Filtered Violations</span><strong>${rows.length}</strong></div>
+      <div class="kpi-card"><span>Total Assessed Fines</span><strong>${formatRs(totalAmt)}</strong></div>
+      <div class="kpi-card"><span>Collected Revenue (Paid)</span><strong style="color:#059669;">${formatRs(collectedAmt)}</strong></div>
+      <div class="kpi-card"><span>Collectible Outstanding</span><strong style="color:#d97706;">${formatRs(outstandingAmt)}</strong></div>
+    `;
+
+    // Zone Bar Chart SVG
+    const zones = [
+      "Zone A — Central Business District",
+      "Zone B — Transit & Rail Hub",
+      "Zone C — Civic Hospital Corridor",
+      "Zone D — Market & Heritage Precinct"
+    ];
+    const zoneStats = zones.map((z) => {
+      const zRows = rows.filter((r) => r.zone === z);
+      return {
+        label: z.split("—")[0].trim(),
+        paid: zRows.filter((r) => r.status === "Paid").reduce((a, r) => a + r.totalFine, 0),
+        unpaid: zRows.filter((r) => r.status !== "Paid" && r.status !== "Cancelled").reduce((a, r) => a + r.totalFine, 0)
+      };
+    });
+    const maxZone = Math.max(1000, ...zoneStats.map((z) => z.paid + z.unpaid));
+    const barsSvg = zoneStats.map((z, idx) => {
+      const y = 18 + idx * 44;
+      const paidW = Math.round((z.paid / maxZone) * 280);
+      const unpaidW = Math.round((z.unpaid / maxZone) * 280);
+      return `
+        <text x="8" y="${y + 16}" font-size="12" font-weight="600" fill="#334155">${esc(z.label)}</text>
+        <rect x="80" y="${y + 2}" width="${paidW}" height="20" rx="4" fill="#059669"/>
+        <rect x="${80 + paidW}" y="${y + 2}" width="${unpaidW}" height="20" rx="4" fill="#f59e0b"/>
+        <text x="${88 + paidW + unpaidW}" y="${y + 16}" font-size="11" font-family="monospace" fill="#0f172a">${formatRs(z.paid + z.unpaid)}</text>
+      `;
+    }).join("");
+    document.getElementById("chart-zone-revenue").innerHTML = `
+      <svg viewBox="0 0 460 205" xmlns="http://www.w3.org/2000/svg">
+        ${barsSvg}
+        <rect x="80" y="185" width="12" height="10" rx="2" fill="#059669"/><text x="97" y="194" font-size="11" fill="#475569">Collected (Paid)</text>
+        <rect x="200" y="185" width="12" height="10" rx="2" fill="#f59e0b"/><text x="217" y="194" font-size="11" fill="#475569">Pending / Disputed</text>
+      </svg>`;
+
+    // Status Breakdown Horizontal Bars
+    const statuses = [
+      { key: "Paid", color: "#059669" },
+      { key: "Issued", color: "#d97706" },
+      { key: "Disputed", color: "#2563eb" },
+      { key: "Active", color: "#dc2626" },
+      { key: "Cancelled", color: "#64748b" }
+    ];
+    const maxCount = Math.max(1, rows.length);
+    const statusSvg = statuses.map((s, idx) => {
+      const count = rows.filter((r) => r.status === s.key).length;
+      const w = Math.round((count / maxCount) * 260);
+      const y = 16 + idx * 36;
+      return `
+        <text x="8" y="${y + 16}" font-size="12" font-weight="600" fill="#334155">${s.key}</text>
+        <rect x="92" y="${y + 3}" width="260" height="18" rx="4" fill="#f1f5f9"/>
+        <rect x="92" y="${y + 3}" width="${w}" height="18" rx="4" fill="${s.color}"/>
+        <text x="362" y="${y + 16}" font-size="12" font-family="monospace" font-weight="700" fill="#0f172a">${count}</text>
+      `;
+    }).join("");
+    document.getElementById("chart-status-breakdown").innerHTML = `
+      <svg viewBox="0 0 420 205" xmlns="http://www.w3.org/2000/svg">${statusSvg}</svg>`;
+
+    document.getElementById("report-table-tbody").innerHTML = rows.map((v) => `
+      <tr>
+        <td class="mono">${esc(v.challanId)}</td>
+        <td class="mono">${esc(v.plate)}</td>
+        <td>${esc(v.ownerName)}</td>
+        <td><code>${esc(v.violationCode)}</code></td>
+        <td>${esc(v.zone.split("—")[0].trim())}</td>
+        <td class="mono">${esc(v.timestamp.slice(0, 10))}</td>
+        <td><strong>${formatRs(v.totalFine)}</strong></td>
+        <td><span class="status-badge status-${esc(v.status.split(" ")[0])}">${esc(v.status)}</span></td>
+      </tr>
+    `).join("") || `<tr><td colspan="8" class="muted" style="text-align:center;">No records match selected filters.</td></tr>`;
+  }
+
+  function exportReportCSV() {
+    const headers = ["ChallanID", "Plate", "Owner", "Code", "Violation", "Zone", "Timestamp", "DueDate", "BaseFine", "RepeatPenalty", "TotalFine", "Status"];
+    const lines = [headers.join(",")];
+    lastFilteredReportRows.forEach((r) => {
+      const vals = [r.challanId, r.plate, r.ownerName, r.violationCode, r.violationTitle, r.zone, r.timestamp, r.dueDate, r.baseFine, r.repeatPenalty, r.totalFine, r.status]
+        .map((v) => `"${String(v).replace(/"/g, '""')}"`);
+      lines.push(vals.join(","));
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `vpvs_enforcement_report_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast("CSV report exported (Process 5.0 / FR-5.2).");
+  }
+
+  function renderAdminRules() {
+    const st = Store.getState();
+    document.getElementById("cfg-cache-ttl").value = st.config.cacheTtlDays;
+    document.getElementById("rules-tbody").innerHTML = st.fineRules.map((r) => `
+      <tr>
+        <td class="mono"><strong>${esc(r.code)}</strong></td>
+        <td>${esc(r.title)}</td>
+        <td><input type="number" class="rule-input" id="rule-base-${esc(r.code)}" value="${esc(r.baseFine)}" /></td>
+        <td><input type="number" class="rule-input" id="rule-rep-${esc(r.code)}" value="${esc(r.repeatPenalty)}" /></td>
+        <td><input type="number" class="rule-input" id="rule-due-${esc(r.code)}" value="${esc(r.dueDays)}" /></td>
+        <td><button class="btn btn-primary btn-sm" data-save-rule="${esc(r.code)}">Save</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function renderDataStores() {
+    const st = Store.getState();
+    document.getElementById("ds-d1-count").textContent = `${st.d1Violations.length} rows`;
+    document.getElementById("ds-d1-tbody").innerHTML = st.d1Violations.map((v) => `
+      <tr>
+        <td class="mono">${esc(v.challanId)}</td>
+        <td class="mono">${esc(v.plate)}</td>
+        <td><code>${esc(v.violationCode)}</code></td>
+        <td>${formatRs(v.totalFine)}</td>
+        <td><span class="status-badge status-${esc(v.status.split(" ")[0])}">${esc(v.status)}</span></td>
+      </tr>
+    `).join("");
+
+    document.getElementById("ds-d2-count").textContent = `${st.d2OwnerCache.length} rows`;
+    document.getElementById("ds-d2-tbody").innerHTML = st.d2OwnerCache.map((c) => `
+      <tr>
+        <td class="mono">${esc(c.plate)}</td>
+        <td>${esc(c.ownerName)}</td>
+        <td class="mono">${esc(c.phone)}</td>
+        <td>${esc(c.source)}</td>
+        <td class="mono">${esc(c.cachedAt.slice(0, 16))}</td>
+      </tr>
+    `).join("");
+
+    document.getElementById("ds-d3-count").textContent = `${st.d3Payments.length} rows`;
+    document.getElementById("ds-d3-tbody").innerHTML = st.d3Payments.map((p) => `
+      <tr>
+        <td class="mono">${esc(p.txnId)}</td>
+        <td class="mono">${esc(p.challanId)}</td>
+        <td>${esc(p.methodToken)}</td>
+        <td>${formatRs(p.amount)}</td>
+        <td class="mono">${esc(p.paidAt)}</td>
+      </tr>
+    `).join("");
+
+    document.getElementById("ds-d4-count").textContent = `${st.d4Disputes.length} rows`;
+    document.getElementById("ds-d4-tbody").innerHTML = st.d4Disputes.map((d) => `
+      <tr>
+        <td class="mono">${esc(d.disputeId)}</td>
+        <td class="mono">${esc(d.challanId)}</td>
+        <td>${esc(d.reason)}</td>
+        <td><span class="status-badge status-${esc(d.status.split(" ")[0])}">${esc(d.status)}</span></td>
+        <td>${esc(d.reviewerNotes || "—")}</td>
+      </tr>
+    `).join("");
+
+    document.getElementById("ds-notif-tbody").innerHTML = st.notifications.map((n) => `
+      <tr>
+        <td class="mono">${esc(n.timestamp)}</td>
+        <td><span class="badge-pill">${esc(n.channel)}</span></td>
+        <td>${esc(n.recipient)}</td>
+        <td><strong>${esc(n.subject)}</strong></td>
+        <td>${esc(n.summary)}</td>
+      </tr>
+    `).join("");
+  }
+
+  /* ==================== DOCS & DFD HUB ==================== */
+  function renderDocs() {
+    const dfd = Diagrams.renderDFD(currentDfdLevel);
+    document.getElementById("dfd-canvas-container").innerHTML = dfd.svg;
+    document.getElementById("dfd-caption").innerHTML = dfd.caption;
+    document.getElementById("vmodel-diagram-wrap").innerHTML = Diagrams.renderVModel();
+    document.getElementById("gantt-chart-wrap").innerHTML = Diagrams.renderGantt();
+  }
+
+  /* ==================== EVENT WIRING ==================== */
+  function bindEvents() {
+    // Primary nav & generic data-goto links (including interactive SVG DFD nodes!)
+    document.addEventListener("click", (e) => {
+      const targetEl = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+      if (!targetEl || typeof targetEl.closest !== "function") return;
+
+      const nav = targetEl.closest("[data-view]");
+      if (nav) {
+        switchView(nav.dataset.view);
+        return;
+      }
+
+      const gotoEl = targetEl.closest("[data-goto]");
+      if (gotoEl) {
+        switchView(gotoEl.dataset.goto, gotoEl.dataset.admintab);
+        return;
+      }
+
+      const inspectEl = targetEl.closest("[data-inspect-challan]");
+      if (inspectEl) {
+        document.getElementById("citizen-query").value = inspectEl.dataset.inspectChallan;
+        switchView("citizen");
+        renderCitizenResults(inspectEl.dataset.inspectChallan);
+        return;
+      }
+
+      const sampleEl = targetEl.closest("[data-sample-query]");
+      if (sampleEl) {
+        document.getElementById("citizen-query").value = sampleEl.dataset.sampleQuery;
+        renderCitizenResults(sampleEl.dataset.sampleQuery);
+        return;
+      }
+
+      const payEl = targetEl.closest("[data-open-pay]");
+      if (payEl) {
+        openPaymentModal(payEl.dataset.openPay);
+        return;
+      }
+
+      const dispEl = targetEl.closest("[data-open-dispute]");
+      if (dispEl) {
+        openDisputeModal(dispEl.dataset.openDispute);
+        return;
+      }
+
+      const recEl = targetEl.closest("[data-open-receipt]");
+      if (recEl) {
+        openReceiptModal(recEl.dataset.openReceipt);
+        return;
+      }
+
+      const closeModalEl = targetEl.closest("[data-close-modal]");
+      if (closeModalEl) {
+        document.getElementById(closeModalEl.dataset.closeModal).classList.add("hidden");
+        return;
+      }
+
+      const adminTabEl = targetEl.closest("[data-admintab]");
+      if (adminTabEl) {
+        switchAdminTab(adminTabEl.dataset.admintab);
+        return;
+      }
+
+      const docsTabEl = targetEl.closest("[data-docstab]");
+      if (docsTabEl) {
+        switchDocsTab(docsTabEl.dataset.docstab);
+        return;
+      }
+
+      const dfdSwitch = targetEl.closest("[data-dfd]");
+      if (dfdSwitch) {
+        currentDfdLevel = dfdSwitch.dataset.dfd;
+        document.querySelectorAll(".dfd-switch").forEach((b) => {
+          b.classList.toggle("active", b.dataset.dfd === currentDfdLevel);
+          b.classList.toggle("btn-primary", b.dataset.dfd === currentDfdLevel);
+          b.classList.toggle("btn-outline", b.dataset.dfd !== currentDfdLevel);
+        });
+        renderDocs();
+        return;
+      }
+
+      const resolveEl = targetEl.closest("[data-resolve-dispute]");
+      if (resolveEl) {
+        const id = resolveEl.dataset.resolveDispute;
+        const decision = resolveEl.dataset.decision;
+        const noteInput = document.getElementById("rev-note-" + id);
+        Store.resolveDispute(id, decision, noteInput ? noteInput.value : "");
+        toast(`Dispute ${id} marked ${decision}. Citizen notified via SMS/Email.`);
+        renderActiveView();
+        return;
+      }
+
+      const saveRuleEl = targetEl.closest("[data-save-rule]");
+      if (saveRuleEl) {
+        const code = saveRuleEl.dataset.saveRule;
+        const base = document.getElementById("rule-base-" + code).value;
+        const rep = document.getElementById("rule-rep-" + code).value;
+        const due = document.getElementById("rule-due-" + code).value;
+        Store.updateFineRule(code, base, rep, due);
+        toast(`Fine schedule for ${code} updated (NFR-07).`);
+        renderActiveView();
+      }
+    });
+
+    // Citizen Search
+    document.getElementById("citizen-search-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      renderCitizenResults();
+    });
+
+    document.getElementById("btn-citizen-show-all").addEventListener("click", () => {
+      document.getElementById("citizen-query").value = "";
+      renderCitizenResults("");
+    });
+
+    // Warden Console Actions
+    document.getElementById("warden-high-contrast").addEventListener("change", (e) => {
+      document.getElementById("view-warden").classList.toggle("high-contrast", e.target.checked);
+    });
+
+    document.getElementById("btn-refresh-gps").addEventListener("click", () => {
+      const coords = [
+        "18.5204° N, 73.8567° E",
+        "18.5289° N, 73.8742° E",
+        "18.5162° N, 73.8553° E",
+        "18.5314° N, 73.8446° E"
+      ];
+      document.getElementById("w-gps").value = coords[Math.floor(Math.random() * coords.length)];
+      toast("GNSS coordinates refreshed.");
+    });
+
+    document.getElementById("btn-generate-evidence").addEventListener("click", () => {
+      const plate = (document.getElementById("w-plate").value || "TN-09-XY-3310").toUpperCase();
+      const vCode = document.getElementById("w-violation").value || "NP-01";
+      const gps = document.getElementById("w-gps").value || "18.5204° N, 73.8567° E";
+      const now = new Date().toISOString().replace("T", " ").slice(0, 19);
+      wardenPhotoDataUrl = Store.generateEvidenceImage(plate, vCode + " Field Capture", gps, now, "#334155");
+      const preview = document.getElementById("w-evidence-preview");
+      preview.classList.remove("empty");
+      preview.innerHTML = `<img src="${esc(wardenPhotoDataUrl)}" alt="Captured violation evidence" />`;
+      toast("ANPR photographic snapshot captured with GPS & timestamp.");
+    });
+
+    document.getElementById("w-photo-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        wardenPhotoDataUrl = reader.result;
+        const preview = document.getElementById("w-evidence-preview");
+        preview.classList.remove("empty");
+        preview.innerHTML = `<img src="${esc(wardenPhotoDataUrl)}" alt="Uploaded violation evidence" />`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("warden-capture-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("w-form-error");
+      errBox.classList.add("hidden");
+
+      try {
+        const result = Store.issueViolation({
+          plate: document.getElementById("w-plate").value,
+          violationCode: document.getElementById("w-violation").value,
+          zone: document.getElementById("w-zone").value,
+          gps: document.getElementById("w-gps").value,
+          notes: document.getElementById("w-notes").value,
+          photoUrl: wardenPhotoDataUrl
+        });
+        animatePipeline(result);
+        toast(`E-Challan ${result.record.challanId} issued (${result.cacheHit ? "D2 Cache Hit" : "RTO API Fetch"}).`);
+        renderHome();
+        updateDisputeBadge();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+        toast(err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-print-slip").addEventListener("click", () => {
+      window.print();
+    });
+
+    // Payment Gateway Modal Submit (Process 3.0)
+    document.getElementById("pay-method").addEventListener("change", (e) => {
+      document.getElementById("pay-card-fields").classList.toggle("hidden", e.target.value !== "CARD");
+    });
+
+    document.getElementById("payment-gateway-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      try {
+        const challanId = document.getElementById("pay-challan-id").value;
+        const method = document.getElementById("pay-method").value;
+        const last4 = document.getElementById("pay-card-last4").value;
+        const res = Store.payChallan(challanId, method, last4);
+        document.getElementById("modal-payment").classList.add("hidden");
+        toast(`Payment authorized (${res.transaction.txnId}). Receipt generated!`);
+        renderActiveView();
+        openReceiptModal(challanId);
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    });
+
+    // Dispute Filing Modal Submit (Process 4.0)
+    document.getElementById("dispute-filing-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      try {
+        const challanId = document.getElementById("disp-challan-id").value;
+        const reason = document.getElementById("disp-reason").value;
+        const statement = document.getElementById("disp-statement").value;
+        const fileEl = document.getElementById("disp-doc");
+        const fileName = fileEl.files && fileEl.files[0] ? fileEl.files[0].name : "citizen_permit_reference.pdf";
+        const disp = Store.submitDispute(challanId, reason, statement, fileName);
+        document.getElementById("modal-dispute").classList.add("hidden");
+        toast(`Appeal ${disp.disputeId} submitted. Late-fee escalation paused.`);
+        renderActiveView();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-print-receipt").addEventListener("click", () => window.print());
+
+    // Reports filters & exports
+    ["rep-zone", "rep-status", "rep-category", "rep-from", "rep-to"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderAdminReports);
+    });
+    document.getElementById("btn-export-csv").addEventListener("click", exportReportCSV);
+    document.getElementById("btn-print-report").addEventListener("click", () => window.print());
+
+    // TTL Config Save
+    document.getElementById("btn-save-ttl").addEventListener("click", () => {
+      const days = document.getElementById("cfg-cache-ttl").value;
+      Store.updateCacheTtl(days);
+      toast(`D2 Owner Cache TTL updated to ${days} days.`);
+    });
+
+    // Reset Demo Data
+    document.getElementById("btn-reset-demo").addEventListener("click", () => {
+      Store.resetDemo();
+      wardenPhotoDataUrl = "";
+      const preview = document.getElementById("w-evidence-preview");
+      preview.classList.add("empty");
+      preview.innerHTML = `<span>Click "Capture Live Scene Snapshot" or upload an image to attach evidentiary proof.</span>`;
+      resetPipelineUI();
+      renderActiveView();
+      toast("Demo database (D1–D4) reset to SPMP/SRS baseline.");
+    });
+  }
+
+  function init() {
+    const warn = document.getElementById("js-load-warning");
+    if (warn) warn.remove();
+    populateViolationSelects();
+    bindEvents();
+    renderActiveView();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})(window);
+
+</script>
+</body>
+</html>
